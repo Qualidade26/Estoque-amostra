@@ -108,7 +108,7 @@ window.INV_CONFIG = {
   body[data-ro="1"] :is(#pNovo, #pTab button[data-a="tempo"], #vpEdit, #vpEtq, #vpCanc,
     #aTab button[data-a="av"], #aTab button[data-a="vt"], #btnAddItem, #rmEditar, #rmSalvar, #rmCancelar, #resBody [data-rv],
     label:has(#fBase), label:has(#fDesc), #btnColar, #btnSalvarBase, #btnSalvarDesc, #btnLimparImp, .inDesc,
-    #cardAbrirInv, #btnItemManual, #btnRecarregar, #btnAvancar, #btnFinalizar, #btnReabrir, #btnAjuste, button[onclick^="abrirAjusteEstoque"],
+    #btnNovoSeg, .segEd, #cardAbrirInv, #btnItemManual, #btnRecarregar, #btnAvancar, #btnFinalizar, #btnReabrir, #btnAjuste, button[onclick^="abrirAjusteEstoque"],
     button[onclick^="formInventario"], button[onclick^="apagarInventario"]){display:none !important;}
   body[data-ro="1"] :is(.obs-in, .rast-in, tr.clic[onclick^="editarItem"]){pointer-events:none; background:#f5f7fa;}
   .ped-tab2{width:100%; border-collapse:separate; border-spacing:0 7px; font-size:13px;}
@@ -196,7 +196,7 @@ window.INV_CONFIG = {
   .tag{display:inline-block; padding:2px 8px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap;}
   .t-ok{background:var(--ok-bg); color:var(--ok);} .t-neg{background:var(--err-bg); color:var(--err);}
   .t-pos{background:var(--pos-bg); color:var(--blue-accent);} .t-rec{background:var(--warn-bg); color:var(--warn);}
-  .t-tr{background:var(--tr-bg); color:var(--tr);} .t-pend{background:#eef1f5; color:#5b6775;}
+  .t-tr{background:var(--tr-bg); color:var(--tr);} .t-dat{background:#fff8d6; color:#8a6d00;} .t-pend{background:#eef1f5; color:#5b6775;}
   .legenda{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:6px 0 10px;}
   .legenda i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:4px;}
 
@@ -410,6 +410,7 @@ const CHAVES = [   // edit: true = pode escolher "só ver" ou "ver e editar" · 
   { k:'home', nome:'Início', edit:true, dica:'Números e gráficos. Editar = Resumo por mês.' },
   { k:'base', nome:'Base de dados', edit:true, dica:'Editar = subir a base do sistema e as descrições.' },
   { k:'estoque', nome:'Estoque', edit:true, dica:'Editar = adicionar item (transferência).' },
+  { k:'segregado', nome:'Produto Segregado', edit:true, dica:'Editar = segregar lotes, editar (com histórico) e retirar da segregação.' },
   { k:'inv.inicio', nome:'Inventário · Acompanhamento', edit:false },
   { k:'inv.inventarios', nome:'Inventário · Abrir inventário', edit:false },
   { k:'inv.contagem', nome:'Inventário · Contagem', edit:'so', dica:'Lançar a contagem (não vê as quantidades do sistema).' },
@@ -419,8 +420,8 @@ const CHAVES = [   // edit: true = pode escolher "só ver" ou "ver e editar" · 
   { k:'ped.andamento', nome:'Pedidos · Andamento', edit:true, dica:'Editar = avançar as etapas e colar o rastreio.' },
   { k:'historico', nome:'Histórico', edit:false },
 ];
-const PAG_CHAVE = { home:'home', base:'base', estoque:'estoque', inicio:'inv.inicio', inventarios:'inv.inventarios', contagem:'inv.contagem', relatorio:'inv.relatorio', exportar:'inv.exportar', pedidos:'ped.pedidos', andamento:'ped.andamento', historico:'historico' };
-const ORDEM_PAGINAS = ['home','base','estoque','inicio','inventarios','contagem','relatorio','exportar','pedidos','andamento','historico','usuarios','log'];
+const PAG_CHAVE = { home:'home', base:'base', estoque:'estoque', segregado:'segregado', inicio:'inv.inicio', inventarios:'inv.inventarios', contagem:'inv.contagem', relatorio:'inv.relatorio', exportar:'inv.exportar', pedidos:'ped.pedidos', andamento:'ped.andamento', historico:'historico' };
+const ORDEM_PAGINAS = ['home','base','estoque','segregado','inicio','inventarios','contagem','relatorio','exportar','pedidos','andamento','historico','usuarios','log'];
 const ehContador = () => S.perfil?.perfil === 'contador';
 const veGestao = () => !!S.perfil && !ehContador();   // admin, visualizador e personalizado carregam os dados de gestão (o banco decide o que cada um pode ler)
 const pode = (k, n = 'ver') => n === 'ver' ? !!S.perm[k] : S.perm[k] === 'editar';
@@ -709,6 +710,7 @@ const PAGINAS = {
   home:       { ico:'🏠', nome:'Início',     titulo:'Início',      sub:'Visão geral do estoque de Amostra' },
   base:       { ico:'🗄️', nome:'Base de dados', titulo:'Base de dados', sub:'Relatório de saldo do sistema · armazém 11 – Amostras' },
   estoque:    { ico:'📦', nome:'Estoque',    titulo:'Estoque',     sub:'Posição de estoque vinda da Base de dados' },
+  segregado:  { ico:'🚫', nome:'Produto Segregado', titulo:'Produto Segregado', sub:'Lotes separados do estoque: usado para teste, avaria, desvio de qualidade e vencidos' },
   inicio:     { ico:'📈', nome:'Acompanhamento', titulo:'Início', sub:'Acompanhamento do inventário' },
   inventarios:{ ico:'🗂️', nome:'Abrir inventário', titulo:'Abrir inventário', sub:'Abrir o inventário a partir da base e acompanhar os itens' },
   contagem:   { ico:'🔢', nome:'Contagem',   titulo:'Contagem',    sub:'Lançamento da contagem' },
@@ -728,7 +730,7 @@ const grupoDe = p => Object.keys(GRUPOS).find(g => GRUPOS[g].subs.includes(p)) |
 const subNome = p => p === 'inicio' && ehContador() ? 'Início' : PAGINAS[p].nome;
 function montarMenu() {
   const ids = [];
-  ['home','base','estoque'].forEach(p => { if (pode(PAG_CHAVE[p])) ids.push(p); });
+  ['home','base','estoque','segregado'].forEach(p => { if (pode(PAG_CHAVE[p])) ids.push(p); });
   ['inventario','pedidos'].forEach(g => { if (subsDe(g).length) ids.push('G:' + g); });
   if (pode('historico')) ids.push('historico');
   if (isAdmin()) ids.push('sep', 'usuarios', 'log');
@@ -760,7 +762,7 @@ function desenhar() {
   $('topTitulo').textContent = g ? `${GRUPOS[g].nome} · ${subNome(S.pagina)}` : pg.titulo;
   const sub = ehContador() && S.pagina === 'inicio' ? 'Andamento da contagem' : pg.sub;
   $('topSub').textContent = inv && g ? `${sub} · ${inv.nome}` : sub;
-  ({ home:pHome, inicio:pInicio, base:pBase, estoque:pEstoque, inventarios:pInventarios, contagem:pContagem, relatorio:pRelatorio, exportar:pExportar,
+  ({ home:pHome, inicio:pInicio, base:pBase, estoque:pEstoque, segregado:pSegregado, inventarios:pInventarios, contagem:pContagem, relatorio:pRelatorio, exportar:pExportar,
      pedidos:pPedidos, andamento:pAndamento, historico:pHistorico, usuarios:pUsuarios, log:pLog })[S.pagina]();
 }
 function atualizarDados() {
@@ -769,7 +771,7 @@ function atualizarDados() {
   else if (S.pagina === 'relatorio') tabelaRel();
   else if (S.pagina === 'inventarios') tabelaItens();
   else if (S.pagina === 'andamento') recarregarAndamento();
-  else if (['usuarios','base','home','estoque','pedidos','historico','log'].includes(S.pagina)) return;
+  else if (['usuarios','base','home','estoque','segregado','pedidos','historico','log'].includes(S.pagina)) return;
   else desenhar();
 }
 function fecharMenuCel() { $('sidebar').classList.remove('aberta'); $('backdrop').classList.remove('on'); }
@@ -797,15 +799,16 @@ function diasAte(iso) {
   const [a, m, d] = String(iso).slice(0,10).split('-').map(Number), h = new Date();
   return Math.round((Date.UTC(a, m-1, d) - Date.UTC(h.getFullYear(), h.getMonth(), h.getDate())) / 86400000);
 }
-const saldoDisp = x => arred(Number(x.saldo || 0) - Number(x.empenho || 0));
+const segDoLote = x => Number(S.segMap?.get(chaveLote(x.codigo, x.lote)) || 0);   // quantidade segregada (ativa) do lote
+const saldoDisp = x => arred(Number(x.saldo || 0) - segDoLote(x));
 function resumoEstoque(b) {
-  const r = { lotes:b.length, skus:new Set(b.map(x => norm(x.codigo))).size, saldo:0, empenho:0, vencidos:0, vencer:0 };
+  const r = { lotes:b.length, skus:new Set(b.map(x => norm(x.codigo))).size, saldo:0, seg:0, vencidos:0, vencer:0 };
   for (const x of b) {
-    r.saldo += Number(x.saldo || 0); r.empenho += Number(x.empenho || 0);
+    r.saldo += Number(x.saldo || 0); r.seg += segDoLote(x);
     const d = diasAte(x.validade);
     if (d !== null && Number(x.saldo) > 0) { if (d < 0) r.vencidos++; else if (d <= 90) r.vencer++; }
   }
-  r.saldo = arred(r.saldo); r.empenho = arred(r.empenho); r.disp = arred(r.saldo - r.empenho);
+  r.saldo = arred(r.saldo); r.seg = arred(r.seg); r.disp = arred(r.saldo - r.seg);
   return r;
 }
 function tagVal(d) {
@@ -826,7 +829,7 @@ async function pHome() {
     ${b.length ? `<div class="grid g-kpi">
       <div class="kpi"><div class="rot">SKUs em estoque</div><div class="val">${r.skus}</div><div class="det">${r.lotes} lotes</div></div>
       <div class="kpi pos"><div class="rot">Saldo total</div><div class="val">${fmtN(r.saldo)}</div><div class="det">unidades</div></div>
-      <div class="kpi ok"><div class="rot">Disponível</div><div class="val" style="color:var(--ok)">${fmtN(r.disp)}</div><div class="det">${fmtN(r.empenho)} empenhadas</div></div>
+      <div class="kpi ok"><div class="rot">Disponível</div><div class="val" style="color:var(--ok)">${fmtN(r.disp)}</div><div class="det">${fmtN(r.seg)} segregadas</div></div>
       <div class="kpi err"><div class="rot">Vencidos</div><div class="val" style="color:var(--err)">${r.vencidos}</div><div class="det">lotes com saldo</div></div>
       <div class="kpi warn"><div class="rot">Vencem em 90 dias</div><div class="val">${r.vencer}</div><div class="det">lotes com saldo</div></div></div>`
       : `<div class="aviso">Ainda não há base de dados carregada. <button class="btn small" onclick="irPara('base')">Ir para Base de dados</button></div>`}
@@ -1016,13 +1019,13 @@ function ligarDash() {
     $('resToggle').querySelector('.peq').textContent = S.dash.resumo ? '(clique para recolher)' : '(clique para abrir)';
   };
 }
-const EST_FILTROS = [['todos','Todos'],['venc','Vencidos'],['vencer','Vencem em 90 dias'],['emp','Com empenho'],['semdesc','Sem descrição']];
+const EST_FILTROS = [['todos','Todos'],['venc','Vencidos'],['vencer','Vencem em 90 dias'],['seg','Com segregação'],['semdesc','Sem descrição']];
 function passaEst(x, k) {
   const d = diasAte(x.validade);
   switch (k) {
     case 'venc': return d !== null && d < 0 && Number(x.saldo) > 0;
     case 'vencer': return d !== null && d >= 0 && d <= 90 && Number(x.saldo) > 0;
-    case 'emp': return Number(x.empenho) > 0;
+    case 'seg': return segDoLote(x) > 0;
     case 'semdesc': return !x.descricao;
     default: return true;
   }
@@ -1031,12 +1034,12 @@ function agruparSku(lotes) {
   const mapa = new Map();
   for (const x of lotes) {
     const k = norm(x.codigo); let g = mapa.get(k);
-    if (!g) mapa.set(k, g = { codigo:x.codigo, descricao:x.descricao, n:0, saldo:0, empenho:0, prox:null });
-    g.n++; g.saldo += Number(x.saldo || 0); g.empenho += Number(x.empenho || 0);
+    if (!g) mapa.set(k, g = { codigo:x.codigo, descricao:x.descricao, n:0, saldo:0, seg:0, prox:null });
+    g.n++; g.saldo += Number(x.saldo || 0); g.seg += segDoLote(x);
     if (!g.descricao && x.descricao) g.descricao = x.descricao;
     if (x.validade && Number(x.saldo) > 0 && (!g.prox || x.validade < g.prox)) g.prox = x.validade;
   }
-  return [...mapa.values()].map(g => ({ ...g, saldo:arred(g.saldo), empenho:arred(g.empenho) }))
+  return [...mapa.values()].map(g => ({ ...g, saldo:arred(g.saldo), seg:arred(g.seg) }))
     .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric:true }));
 }
 function lotesEstoque() { return filtrar(S.estq, S.est.busca).filter(x => passaEst(x, S.est.filtro)); }
@@ -1053,7 +1056,7 @@ async function pEstoque() {
       <div class="kpi"><div class="rot">SKUs</div><div class="val">${r.skus}</div></div>
       <div class="kpi"><div class="rot">Lotes</div><div class="val">${r.lotes}</div></div>
       <div class="kpi pos"><div class="rot">Saldo total</div><div class="val">${fmtN(r.saldo)}</div><div class="det">unidades</div></div>
-      <div class="kpi warn"><div class="rot">Empenhado</div><div class="val">${fmtN(r.empenho)}</div></div>
+      <div class="kpi warn clic" onclick="irPara('segregado')" style="cursor:pointer"><div class="rot">Segregado</div><div class="val">${fmtN(r.seg)}</div><div class="det">ver Produto Segregado →</div></div>
       <div class="kpi ok"><div class="rot">Disponível</div><div class="val" style="color:var(--ok)">${fmtN(r.disp)}</div></div>
       <div class="kpi err"><div class="rot">Vencidos</div><div class="val" style="color:var(--err)">${r.vencidos}</div><div class="det">lotes com saldo</div></div>
       <div class="kpi warn"><div class="rot">Vencem em 90 dias</div><div class="val">${r.vencer}</div><div class="det">lotes com saldo</div></div>
@@ -1083,22 +1086,23 @@ function tabelaEstoque() {
   if (e.modo === 'lote') {
     const vis = lotes.slice(pg * por, pg * por + por);
     el.innerHTML = !lotes.length ? '<div class="vazio">Nenhum lote encontrado.</div>' : `<div class="tabela"><table><thead><tr><th>SKU</th><th>Descrição</th><th>Lote</th><th>Armz.</th>
-      <th class="n">Saldo</th><th class="n">Empenho</th><th class="n">Disponível</th><th>Validade</th><th>Prazo</th><th>Fabricação</th></tr></thead><tbody>
-      ${vis.map(x => { const d = diasAte(x.validade), ativo = Number(x.saldo) > 0;
+      <th class="n">Saldo</th><th class="n">Segregado</th><th class="n">Disponível</th><th>Validade</th><th>Prazo</th><th>Fabricação</th><th></th></tr></thead><tbody>
+      ${vis.map(x => { const d = diasAte(x.validade), ativo = Number(x.saldo) > 0, sg = segDoLote(x);
         return `<tr class="${ativo && d !== null && d < 0 ? 'r-neg' : ativo && d !== null && d <= 90 ? 'r-rec' : ''}"><td><b>${esc(x.codigo)}</b>${x.extra ? '<span class="quem">adicionado</span>' : ''}</td>
         <td>${x.descricao ? esc(x.descricao) : '<span class="tag t-rec">sem descrição</span>'}</td><td>${esc(x.lote)}</td><td>${esc(x.armazem)}</td>
-        <td class="n">${fmtN(x.saldo)}</td><td class="n">${Number(x.empenho) ? fmtN(x.empenho) : ''}</td><td class="n"><b>${fmtN(saldoDisp(x))}</b></td>
-        <td>${fmtData(x.validade)}</td><td>${ativo ? tagVal(d) : ''}</td><td>${fmtData(x.fabricacao)}</td></tr>`; }).join('')}
+        <td class="n">${fmtN(x.saldo)}</td><td class="n">${sg ? `<span class="tag t-dat">${fmtN(sg)}</span>` : ''}</td><td class="n"><b>${fmtN(saldoDisp(x))}</b></td>
+        <td>${fmtData(x.validade)}</td><td>${ativo ? tagVal(d) : ''}</td><td>${fmtData(x.fabricacao)}</td>
+        <td>${ativo && saldoDisp(x) > 0 && pode('segregado', 'editar') ? `<button class="btn secondary small segEd" onclick="modalSegregar('${esc(x.codigo)}','${esc(x.lote || '')}')">🚫 Segregar</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div>${paginacao(lotes.length, pg, por, 'pgEst')}`;
     return;
   }
   const lista = agruparSku(lotes), vis = lista.slice(pg * por, pg * por + por);
   el.innerHTML = !lista.length ? '<div class="vazio">Nenhum SKU encontrado.</div>' : `<div class="peq" style="margin-bottom:6px">Clique em um SKU para ver os lotes.</div>
-    <div class="tabela"><table><thead><tr><th>SKU</th><th>Descrição</th><th class="n">Lotes</th><th class="n">Saldo</th><th class="n">Empenho</th><th class="n">Disponível</th><th>Validade mais próxima</th><th>Prazo</th></tr></thead><tbody>
+    <div class="tabela"><table><thead><tr><th>SKU</th><th>Descrição</th><th class="n">Lotes</th><th class="n">Saldo</th><th class="n">Segregado</th><th class="n">Disponível</th><th>Validade mais próxima</th><th>Prazo</th></tr></thead><tbody>
     ${vis.map(g => { const d = diasAte(g.prox);
       return `<tr class="clic ${d !== null && d < 0 ? 'r-neg' : d !== null && d <= 90 ? 'r-rec' : ''}" data-sku="${esc(g.codigo)}"><td><b>${esc(g.codigo)}</b></td>
       <td>${g.descricao ? esc(g.descricao) : '<span class="tag t-rec">sem descrição</span>'}</td><td class="n">${g.n}</td><td class="n">${fmtN(g.saldo)}</td>
-      <td class="n">${g.empenho ? fmtN(g.empenho) : ''}</td><td class="n"><b>${fmtN(arred(g.saldo - g.empenho))}</b></td><td>${fmtData(g.prox)}</td><td>${tagVal(d)}</td></tr>`; }).join('')}
+      <td class="n">${g.seg ? `<span class="tag t-dat">${fmtN(g.seg)}</span>` : ''}</td><td class="n"><b>${fmtN(arred(g.saldo - g.seg))}</b></td><td>${fmtData(g.prox)}</td><td>${tagVal(d)}</td></tr>`; }).join('')}
     </tbody></table></div>${paginacao(lista.length, pg, por, 'pgEst')}`;
   el.querySelectorAll('tr[data-sku]').forEach(tr => tr.onclick = () => verSku(tr.dataset.sku));
 }
@@ -1107,23 +1111,24 @@ function verSku(cod) {
   const lotes = S.estq.filter(x => norm(x.codigo) === norm(cod)).sort((a, b) => String(a.validade || '9').localeCompare(String(b.validade || '9')));
   const g = agruparSku(lotes)[0];
   abrirModal(`<h3>${esc(cod)}</h3><div class="peq" style="margin-bottom:10px">${esc(g?.descricao || 'sem descrição')}</div>
-    <div class="tabela" style="max-height:60vh"><table><thead><tr><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th class="n">Empenho</th><th class="n">Disponível</th><th>Validade</th><th>Prazo</th><th>Fabricação</th></tr></thead><tbody>
-    ${lotes.map(x => { const d = diasAte(x.validade), ativo = Number(x.saldo) > 0;
+    <div class="tabela" style="max-height:60vh"><table><thead><tr><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th class="n">Segregado</th><th class="n">Disponível</th><th>Validade</th><th>Prazo</th><th>Fabricação</th><th></th></tr></thead><tbody>
+    ${lotes.map(x => { const d = diasAte(x.validade), ativo = Number(x.saldo) > 0, sg = segDoLote(x);
       return `<tr class="${ativo && d !== null && d < 0 ? 'r-neg' : ativo && d !== null && d <= 90 ? 'r-rec' : ''}"><td><b>${esc(x.lote)}</b></td><td>${esc(x.armazem)}</td><td class="n">${fmtN(x.saldo)}</td>
-      <td class="n">${Number(x.empenho) ? fmtN(x.empenho) : ''}</td><td class="n"><b>${fmtN(saldoDisp(x))}</b></td><td>${fmtData(x.validade)}</td><td>${ativo ? tagVal(d) : ''}</td><td>${fmtData(x.fabricacao)}</td></tr>`; }).join('')}
-    <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(g?.saldo)}</b></td><td class="n"><b>${fmtN(g?.empenho)}</b></td><td class="n"><b>${fmtN(g ? arred(g.saldo - g.empenho) : 0)}</b></td><td colspan="3"></td></tr>
+      <td class="n">${sg ? `<span class="tag t-dat">${fmtN(sg)}</span>` : ''}</td><td class="n"><b>${fmtN(saldoDisp(x))}</b></td><td>${fmtData(x.validade)}</td><td>${ativo ? tagVal(d) : ''}</td><td>${fmtData(x.fabricacao)}</td>
+      <td>${ativo && saldoDisp(x) > 0 && pode('segregado', 'editar') ? `<button class="btn secondary small segEd" onclick="fecharModal();modalSegregar('${esc(x.codigo)}','${esc(x.lote || '')}')">🚫 Segregar</button>` : ''}</td></tr>`; }).join('')}
+    <tr><td colspan="2"><b>Total</b></td><td class="n"><b>${fmtN(g?.saldo)}</b></td><td class="n"><b>${fmtN(g?.seg)}</b></td><td class="n"><b>${fmtN(g ? arred(g.saldo - g.seg) : 0)}</b></td><td colspan="4"></td></tr>
     </tbody></table></div><div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Fechar</button></div>`, true);
 }
 function exportarEstoque() {
   const lotes = lotesEstoque(), wb = XLSX.utils.book_new();
-  const cabL = ['SKU','DESCRIÇÃO','LOTE','ARMAZÉM','SALDO','EMPENHO','DISPONÍVEL','VALIDADE','DIAS P/ VENCER','FABRICAÇÃO'];
-  const linL = lotes.map(x => [x.codigo, x.descricao || '', x.lote || '', x.armazem || '', Number(x.saldo), Number(x.empenho || 0), saldoDisp(x), serialExcel(x.validade), diasAte(x.validade), serialExcel(x.fabricacao)]);
+  const cabL = ['SKU','DESCRIÇÃO','LOTE','ARMAZÉM','SALDO','SEGREGADO','DISPONÍVEL','VALIDADE','DIAS P/ VENCER','FABRICAÇÃO'];
+  const linL = lotes.map(x => [x.codigo, x.descricao || '', x.lote || '', x.armazem || '', Number(x.saldo), segDoLote(x), saldoDisp(x), serialExcel(x.validade), diasAte(x.validade), serialExcel(x.fabricacao)]);
   const wsL = XLSX.utils.aoa_to_sheet([cabL, ...linL]); estilizar(wsL, linL.length, cabL.length);
   for (let i = 1; i <= linL.length; i++) for (const c of [7, 9]) { const ref = XLSX.utils.encode_cell({ r:i, c }); if (wsL[ref] && wsL[ref].t === 'n') wsL[ref].z = 'dd/mm/yyyy'; }
   wsL['!cols'] = [12,42,14,9,10,10,11,12,14,12].map(w => ({ wch:w })); wsL['!views'] = [{ state:'frozen', ySplit:1 }];
   XLSX.utils.book_append_sheet(wb, wsL, 'Por lote');
-  const sku = agruparSku(lotes), cabS = ['SKU','DESCRIÇÃO','LOTES','SALDO','EMPENHO','DISPONÍVEL','VALIDADE MAIS PRÓXIMA'];
-  const linS = sku.map(g => [g.codigo, g.descricao || '', g.n, g.saldo, g.empenho, arred(g.saldo - g.empenho), serialExcel(g.prox)]);
+  const sku = agruparSku(lotes), cabS = ['SKU','DESCRIÇÃO','LOTES','SALDO','SEGREGADO','DISPONÍVEL','VALIDADE MAIS PRÓXIMA'];
+  const linS = sku.map(g => [g.codigo, g.descricao || '', g.n, g.saldo, g.seg, arred(g.saldo - g.seg), serialExcel(g.prox)]);
   const wsS = XLSX.utils.aoa_to_sheet([cabS, ...linS]); estilizar(wsS, linS.length, cabS.length);
   for (let i = 1; i <= linS.length; i++) { const ref = XLSX.utils.encode_cell({ r:i, c:6 }); if (wsS[ref] && wsS[ref].t === 'n') wsS[ref].z = 'dd/mm/yyyy'; }
   wsS['!cols'] = [12,42,8,10,10,11,20].map(w => ({ wch:w })); wsS['!views'] = [{ state:'frozen', ySplit:1 }];
@@ -1158,10 +1163,238 @@ async function carregarEstoque() {
   await carregarBase();
   try { S.movs = await buscarMovimentos(); S.movsErro = null; } catch (e) { S.movs = []; S.movsErro = erroMsg(e); }
   try { S.extras = await buscarTabela('inv_estoque_extra'); } catch { S.extras = []; }
+  await carregarSegregados();
   S.estq = estoqueEfetivo();
+  if (await segregarVencidos()) { await carregarSegregados(); }
 }
 const lotesDoSku = cod => (S.estq || []).filter(x => norm(x.codigo) === norm(cod));
 const saldoDoLote = (cod, lote) => { const x = (S.estq || []).find(y => chaveLote(y.codigo, y.lote) === chaveLote(cod, lote)); return x ? Number(x.saldo) : null; };
+
+/* =====================================================================
+   PRODUTO SEGREGADO (administrador)
+   Lotes separados do estoque disponível: usado para teste, avaria,
+   desvio de qualidade e vencido (vencidos entram sozinhos).
+   Toda edição exige observação e fica no histórico.
+   ===================================================================== */
+const MOTIVOS = { teste:'Usado para teste', avaria:'Avaria', desvio:'Desvio de qualidade', vencido:'Vencido' };
+const COR_MOTIVO = { teste:'t-pos', avaria:'t-neg', desvio:'t-rec', vencido:'t-dat' };
+const tagMotivo = m => `<span class="tag ${COR_MOTIVO[m] || 't-pend'}">${esc(MOTIVOS[m] || m)}</span>`;
+const vencido = v => { const d = diasAte(v); return d !== null && d < 0; };
+const podeSeg = () => pode('segregado', 'editar');
+async function carregarSegregados() {
+  try {
+    const [seg, hist] = await Promise.all([buscarTabela('inv_segregados'), buscarTabela('inv_segregados_hist')]);
+    S.seg = seg; S.segHist = hist; S.segErro = null;
+  } catch (e) { S.seg = []; S.segHist = []; S.segErro = erroMsg(e); }
+  S.segMap = new Map();
+  S.seg.filter(s => s.status === 'segregado').forEach(s => { const k = chaveLote(s.codigo, s.lote); S.segMap.set(k, arred((S.segMap.get(k) || 0) + Number(s.quantidade || 0))); });
+}
+/* lotes do estoque com validade vencida vão sozinhos para a segregação (uma vez por lote) */
+async function segregarVencidos() {
+  if (!podeSeg() || S.segErro || !S.estq) return 0;
+  const jaVencido = new Set((S.seg || []).filter(s => s.motivo === 'vencido' || s.status === 'segregado').map(s => chaveLote(s.codigo, s.lote)));
+  const itens = S.estq.filter(x => Number(x.saldo) > 0 && vencido(x.validade) && !jaVencido.has(chaveLote(x.codigo, x.lote)))
+    .map(x => ({ codigo:x.codigo, descricao:x.descricao || descDe(x.codigo) || null, lote:x.lote || null, validade:x.validade || null, fabricacao:x.fabricacao || null, quantidade:Number(x.saldo) }));
+  if (!itens.length) return 0;
+  const { data, error } = await sb.rpc('inv_segregar_vencidos', { p_itens:itens });
+  if (error) { S.segErro = erroMsg(error); return 0; }
+  const n = Number(data) || 0;
+  if (n) { S.segNovos = (S.segNovos || 0) + n; logar('Segregado', `${n} lote(s) vencido(s) segregado(s) automaticamente`); }
+  return n;
+}
+async function pSegregado() {
+  $('view').innerHTML = `<div class="page"><div class="card vazio">Carregando...</div></div>`;
+  S.segNovos = 0;
+  try { await carregarEstoque(); } catch (e) { toast(erroMsg(e), 'erro'); }
+  if (S.pagina !== 'segregado') return;
+  const novos = S.segNovos; S.segNovos = 0;
+  if (S.segErro) { $('view').innerHTML = `<div class="page"><div class="aviso">A segregação ainda não está instalada no banco. Rode no Supabase o arquivo <b>atualizacao_sql_segregado.sql</b>.
+    <div class="peq" style="margin-top:4px">${esc(S.segErro)}</div></div></div>`; return; }
+  S.fSeg ??= 'segregado'; S.mSeg ??= 'todos'; S.bSeg ??= '';
+  const ativos = S.seg.filter(s => s.status === 'segregado');
+  const qtd = l => l.reduce((a, s) => a + Number(s.quantidade || 0), 0);
+  $('view').innerHTML = `<div class="page">
+    <div class="linha entre" style="margin-bottom:14px">
+      <div class="peq" style="max-width:720px;line-height:1.6">Lotes separados do estoque: a quantidade segregada sai do <b>Disponível</b> no Estoque. Os lotes com <b>validade vencida</b> entram aqui sozinhos.
+        Os outros você segrega pelo <b>Estoque</b> (botão “🚫 Segregar” no lote) ou pelo botão ao lado.</div>
+      <div class="linha">${podeSeg() ? '<button class="btn" id="btnNovoSeg">+ Segregar item</button>' : ''}<button class="btn secondary" id="btnXlsSeg">📥 Exportar Excel</button></div>
+    </div>
+    ${novos ? `<div class="aviso">🕒 <b>${novos}</b> lote(s) com validade vencida foram segregados automaticamente agora.</div>` : ''}
+    <div class="grid g-kpi">
+      <div class="kpi"><div class="rot">Lotes segregados</div><div class="val">${ativos.length}</div><div class="det">${fmtN(qtd(ativos))} unidades</div></div>
+      ${Object.entries(MOTIVOS).map(([k, n]) => { const l = ativos.filter(s => s.motivo === k);
+        return `<div class="kpi ${k === 'avaria' ? 'err' : k === 'desvio' ? 'warn' : k === 'vencido' ? 'warn' : 'pos'}"><div class="rot">${n}</div><div class="val">${l.length}</div><div class="det">${fmtN(qtd(l))} unidades</div></div>`; }).join('')}
+    </div>
+    <div class="card">
+      <input class="busca" id="bSeg" placeholder="Buscar SKU, descrição, lote ou observação" value="${esc(S.bSeg)}">
+      <div class="chips" id="chipsSeg"></div>
+      <div id="tabSeg"></div>
+    </div></div>`;
+  if ($('btnNovoSeg')) $('btnNovoSeg').onclick = () => modalSegregar();
+  $('btnXlsSeg').onclick = exportarSegregados;
+  $('bSeg').oninput = e => { S.bSeg = e.target.value; tabelaSeg(); };
+  tabelaSeg();
+}
+function listaSeg(fStatus = S.fSeg, fMot = S.mSeg) {
+  const b = norm(S.bSeg);
+  return (S.seg || []).filter(s => (fStatus === 'todos' || s.status === fStatus) && (fMot === 'todos' || s.motivo === fMot)
+    && (!b || norm(`${s.codigo} ${s.descricao} ${s.lote} ${s.observacao}`).includes(b)))
+    .sort((a, z) => String(z.criado_em).localeCompare(String(a.criado_em)));
+}
+function tabelaSeg() {
+  const el = $('tabSeg'); if (!el) return;
+  const st = [['segregado','Segregados'],['retirado','Retirados'],['todos','Todos']];
+  $('chipsSeg').innerHTML = st.map(([k, n]) => `<button class="chip ${S.fSeg === k ? 'ativo' : ''}" data-s="${k}">${n} (${listaSeg(k, S.mSeg).length})</button>`).join('')
+    + '<span style="width:12px"></span>'
+    + [['todos','Todos os motivos'], ...Object.entries(MOTIVOS)].map(([k, n]) => `<button class="chip ${S.mSeg === k ? 'ativo' : ''}" data-m="${k}">${n} (${listaSeg(S.fSeg, k).length})</button>`).join('');
+  $('chipsSeg').querySelectorAll('[data-s]').forEach(c => c.onclick = () => { S.fSeg = c.dataset.s; tabelaSeg(); });
+  $('chipsSeg').querySelectorAll('[data-m]').forEach(c => c.onclick = () => { S.mSeg = c.dataset.m; tabelaSeg(); });
+  const lista = listaSeg(), nHist = id => (S.segHist || []).filter(h => h.segregado_id === id).length;
+  el.innerHTML = !lista.length ? '<div class="vazio">Nenhum lote aqui.</div>' : `<div class="tabela"><table><thead><tr>
+    <th>SKU</th><th>Descrição</th><th>Lote</th><th>Validade</th><th>Fabricação</th><th class="n">Qtd.</th><th>Motivo</th><th>Segregado em</th><th>Observação</th><th></th></tr></thead><tbody>
+    ${lista.map(s => `<tr style="${s.status === 'retirado' ? 'color:#98a2b3' : ''}">
+      <td><b>${esc(s.codigo)}</b></td><td>${esc(s.descricao)}</td><td>${esc(s.lote)}</td>
+      <td>${fmtData(s.validade)}${vencido(s.validade) ? ' <span class="tag t-neg">vencido</span>' : ''}</td><td>${fmtData(s.fabricacao)}</td>
+      <td class="n"><b>${fmtN(s.quantidade)}</b></td>
+      <td>${tagMotivo(s.motivo)}${s.origem === 'automatico' ? '<span class="quem">automático</span>' : ''}</td>
+      <td>${fmtDH(s.criado_em)}<span class="quem">${esc(s.criado_por || '')}</span>${s.status === 'retirado' ? `<span class="quem">retirado ${fmtDH(s.retirado_em)} · ${esc(s.retirado_por || '')}</span>` : ''}</td>
+      <td style="max-width:220px;font-size:12.5px">${esc(s.observacao)}</td>
+      <td style="white-space:nowrap">${s.status === 'segregado' ? (podeSeg() ? `<button class="btn secondary small segEd" title="Editar (com observação no histórico)" onclick="modalEditarSeg(${s.id})">✏️</button>` : '') : '<span class="tag t-pend">retirado</span>'}
+        <button class="btn secondary small" title="Histórico" onclick="modalHistSeg(${s.id})">🕘 ${nHist(s.id)}</button>
+        ${s.status === 'segregado' && podeSeg() ? `<button class="btn secondary small segEd" title="Retirar da segregação" onclick="modalRetirarSeg(${s.id})">↩</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+/* segregar um lote (vindo do Estoque ou digitado) */
+function modalSegregar(codIni, loteIni) {
+  const achar = (cod, lote) => (S.estq || []).find(x => chaveLote(x.codigo, x.lote) === chaveLote(cod, lote));
+  const lotesSku = cod => (S.estq || []).filter(x => norm(x.codigo) === norm(cod) && Number(x.saldo) > 0);
+  const b = codIni ? achar(codIni, loteIni) : null;
+  abrirModal(`<h3>Segregar item</h3>
+    <div class="linha"><div class="campo"><label>SKU</label><input id="sgCod" value="${esc(b?.codigo || codIni || '')}" ${b ? 'readonly' : 'autofocus'} autocapitalize="characters"></div>
+      <div class="campo"><label>Lote</label><input id="sgLote" list="dlLotes" value="${esc(b?.lote || loteIni || '')}" ${b ? 'readonly' : ''} autocapitalize="characters"><datalist id="dlLotes"></datalist></div></div>
+    <div class="desc-sku" id="sgDesc"></div>
+    <div class="campo" id="sgBoxDesc" hidden style="margin-top:6px"><label>Descrição</label><input id="sgDescManual"></div>
+    <div class="linha" style="margin-top:10px">
+      <div class="campo"><label>Validade</label><input type="date" id="sgVal" value="${esc(b?.validade || '')}"></div>
+      <div class="campo"><label>Fabricação</label><input type="date" id="sgFab" value="${esc(b?.fabricacao || '')}"></div>
+      <div class="campo"><label>Quantidade a segregar</label><input type="number" inputmode="decimal" step="any" min="0" id="sgQtd" value="${b ? esc(saldoDisp(b)) : ''}"></div></div>
+    <div class="peq" id="sgSaldo" style="margin-top:4px"></div>
+    <div class="campo" style="margin-top:10px"><label>Motivo da segregação</label>
+      <select id="sgMot">${Object.entries(MOTIVOS).map(([k, n]) => `<option value="${k}" ${b && vencido(b.validade) && k === 'vencido' ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="campo" style="margin-top:10px"><label>Observação</label><textarea id="sgObs" placeholder="Ex.: caixa amassada no recebimento"></textarea></div>
+    <div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Cancelar</button><button class="btn" id="sgOk">🚫 Segregar</button></div>`);
+  const atualizar = () => {
+    const cod = $('sgCod').value, ls = lotesSku(cod), desc = ls[0]?.descricao || descDe(cod);
+    $('dlLotes').innerHTML = ls.map(x => `<option value="${esc(x.lote)}">disponível ${fmtN(saldoDisp(x))}</option>`).join('');
+    $('sgDesc').textContent = cod.trim() ? (desc || 'SKU sem descrição no cadastro: informe abaixo.') : '';
+    $('sgDesc').className = 'desc-sku' + (cod.trim() && !desc ? ' nao' : '');
+    $('sgBoxDesc').hidden = !cod.trim() || !!desc;
+    const lb = achar(cod, $('sgLote').value);
+    $('sgSaldo').innerHTML = lb ? `Saldo do lote: <b>${fmtN(lb.saldo)}</b>${segDoLote(lb) ? ` · já segregado: <b>${fmtN(segDoLote(lb))}</b>` : ''} · disponível: <b>${fmtN(saldoDisp(lb))}</b>`
+      : (cod.trim() && $('sgLote').value.trim() ? '<span class="tag t-rec">lote não encontrado no estoque</span>' : '');
+    return lb;
+  };
+  $('sgCod').oninput = atualizar;
+  $('sgLote').oninput = () => { const lb = atualizar(); if (lb) { $('sgVal').value = lb.validade || ''; $('sgFab').value = lb.fabricacao || ''; $('sgQtd').value = saldoDisp(lb); if (vencido(lb.validade)) $('sgMot').value = 'vencido'; } };
+  atualizar();
+  $('sgOk').onclick = async () => {
+    const cod = $('sgCod').value.trim(), lote = $('sgLote').value.trim(), qtd = Number(String($('sgQtd').value).replace(',', '.'));
+    const val = $('sgVal').value || null, fab = $('sgFab').value || null, mot = $('sgMot').value, obs = $('sgObs').value.trim() || null;
+    const desc = (atualizar()?.descricao || descDe(cod) || $('sgDescManual').value || '').trim() || null, lb = atualizar();
+    if (!cod) return toast('Informe o SKU.', 'erro');
+    if (!lote) return toast('Informe o lote.', 'erro');
+    if (!(qtd > 0)) return toast('Informe a quantidade.', 'erro');
+    if (lb && qtd > saldoDisp(lb)) { fecharModal(); if (!await confirmar(`A quantidade (${fmtN(qtd)}) é maior que o disponível do lote (${fmtN(saldoDisp(lb))}). Segregar mesmo assim?`, 'Segregar')) return; }
+    if (!lb) { fecharModal(); if (!await confirmar(`O lote <b>${esc(lote)}</b> do SKU <b>${esc(cod)}</b> não está no estoque. Segregar mesmo assim?`, 'Segregar')) return; }
+    const { error } = await sb.rpc('inv_segregar', { p_codigo:cod, p_descricao:desc, p_lote:lote, p_validade:val, p_fabricacao:fab, p_qtd:qtd, p_motivo:mot, p_obs:obs });
+    if (error) return toast(erroMsg(error), 'erro');
+    fecharModal(); S.logRef = cod; toast(`${fmtN(qtd)} un. de ${cod} lote ${lote} segregadas (${MOTIVOS[mot]}).`, 'ok');
+    await carregarSegregados();
+    if (S.pagina === 'estoque') tabelaEstoque(); else if (S.pagina === 'segregado') pSegregado();
+  };
+}
+/* editar: toda edição pede observação e vai para o histórico */
+function modalEditarSeg(id) {
+  const s = S.seg.find(x => x.id === id); if (!s) return;
+  abrirModal(`<h3>Editar segregação · ${esc(s.codigo)}</h3>
+    <div class="peq" style="margin-bottom:8px">${esc(s.descricao)}</div>
+    <div class="linha"><div class="campo"><label>Lote</label><input id="esLote" value="${esc(s.lote)}" autocapitalize="characters"></div>
+      <div class="campo"><label>Quantidade</label><input type="number" inputmode="decimal" step="any" min="0" id="esQtd" value="${esc(s.quantidade)}"></div></div>
+    <div class="linha" style="margin-top:10px"><div class="campo"><label>Validade</label><input type="date" id="esVal" value="${esc(s.validade || '')}"></div>
+      <div class="campo"><label>Fabricação</label><input type="date" id="esFab" value="${esc(s.fabricacao || '')}"></div></div>
+    <div class="campo" style="margin-top:10px"><label>Motivo</label><select id="esMot">${Object.entries(MOTIVOS).map(([k, n]) => `<option value="${k}" ${s.motivo === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="campo" style="margin-top:12px"><label>Observação da edição <span style="color:var(--err)">(obrigatória)</span></label>
+      <textarea id="esObs" placeholder="Por que está alterando? Ex.: lote digitado errado"></textarea></div>
+    <div class="peq" style="margin-top:6px">A alteração fica registrada no histórico com o que mudou, quem alterou, quando e a observação.</div>
+    <div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Cancelar</button><button class="btn" id="esOk">Salvar alteração</button></div>`);
+  $('esOk').onclick = async () => {
+    const obs = $('esObs').value.trim();
+    if (!obs) { $('esObs').focus(); return toast('Escreva a observação da edição.', 'erro'); }
+    const dados = { lote:$('esLote').value.trim(), quantidade:Number(String($('esQtd').value).replace(',', '.')),
+      validade:$('esVal').value || null, fabricacao:$('esFab').value || null, motivo:$('esMot').value };
+    if (!dados.lote) return toast('Informe o lote.', 'erro');
+    if (!(dados.quantidade > 0)) return toast('Informe a quantidade.', 'erro');
+    const { error } = await sb.rpc('inv_editar_segregado', { p_id:id, p_dados:dados, p_obs:obs });
+    if (error) return toast(erroMsg(error), 'erro');
+    fecharModal(); S.logRef = s.codigo; toast(`Segregação de ${s.codigo} lote ${dados.lote} editada: ${obs}`, 'ok'); await carregarSegregados(); tabelaSeg();
+  };
+}
+const NOME_CAMPO = { lote:'Lote', quantidade:'Quantidade', validade:'Validade', fabricacao:'Fabricação', motivo:'Motivo' };
+function valorCampo(campo, v) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (campo === 'validade' || campo === 'fabricacao') return fmtData(v);
+  if (campo === 'motivo') return MOTIVOS[v] || v;
+  if (campo === 'quantidade') return fmtN(v);
+  return String(v);
+}
+function modalHistSeg(id) {
+  const s = S.seg.find(x => x.id === id), hs = (S.segHist || []).filter(h => h.segregado_id === id).sort((a, z) => a.id - z.id);
+  const ACAO = { criado:'Segregado', editado:'Editado', retirado:'Retirado da segregação' };
+  abrirModal(`<h3>Histórico · ${esc(s.codigo)} lote ${esc(s.lote)}</h3>
+    <div class="peq" style="margin-bottom:10px">${esc(s.descricao)}</div>
+    ${hs.length ? hs.map(h => { const alt = typeof h.alteracoes === 'string' ? JSON.parse(h.alteracoes || '{}') : (h.alteracoes || {});
+      return `<div class="arquivo" style="background:#fff">
+        <div class="linha entre"><b>${ACAO[h.acao] || esc(h.acao)}</b><span class="peq">${fmtDH(h.em)} · ${esc(h.por || '')}</span></div>
+        ${Object.keys(alt).length ? `<div style="margin-top:6px;font-size:13.5px">${Object.entries(alt).map(([c, v]) =>
+          `${NOME_CAMPO[c] || esc(c)}: <s style="color:#98a2b3">${esc(valorCampo(c, v.de))}</s> → <b>${esc(valorCampo(c, v.para))}</b>`).join('<br>')}</div>` : ''}
+        ${h.observacao ? `<div style="margin-top:6px;font-size:13.5px">📝 ${esc(h.observacao)}</div>` : ''}</div>`; }).join('')
+      : '<div class="peq">Sem histórico.</div>'}
+    <div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Fechar</button></div>`, true);
+}
+function modalRetirarSeg(id) {
+  const s = S.seg.find(x => x.id === id);
+  abrirModal(`<h3>Retirar da segregação</h3>
+    <div style="font-size:14px">${esc(s.codigo)} · lote <b>${esc(s.lote)}</b> · ${fmtN(s.quantidade)} un. · ${tagMotivo(s.motivo)}</div>
+    <div class="campo" style="margin-top:12px"><label>Observação <span style="color:var(--err)">(obrigatória)</span></label>
+      <textarea id="rsObs" autofocus placeholder="Ex.: produto descartado / devolvido ao fornecedor / liberado pela qualidade"></textarea></div>
+    <div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Cancelar</button><button class="btn perigo" id="rsOk">Retirar</button></div>`);
+  $('rsOk').onclick = async () => {
+    const obs = $('rsObs').value.trim(); if (!obs) return toast('Escreva a observação.', 'erro');
+    const { error } = await sb.rpc('inv_retirar_segregado', { p_id:id, p_obs:obs });
+    if (error) return toast(erroMsg(error), 'erro');
+    fecharModal(); S.logRef = s.codigo; toast(`${s.codigo} lote ${s.lote} retirado da segregação: ${obs}`, 'ok'); await carregarSegregados(); pSegregado();
+  };
+}
+function exportarSegregados() {
+  const wb = XLSX.utils.book_new();
+  const cab = ['SKU','DESCRIÇÃO','LOTE','VALIDADE','FABRICAÇÃO','QUANTIDADE','MOTIVO','ORIGEM','SITUAÇÃO','SEGREGADO EM','SEGREGADO POR','RETIRADO EM','RETIRADO POR','OBSERVAÇÃO'];
+  const lin = [...S.seg].sort((a, z) => a.id - z.id).map(s => [s.codigo, s.descricao || '', s.lote || '', fmtData(s.validade), fmtData(s.fabricacao), Number(s.quantidade),
+    MOTIVOS[s.motivo] || s.motivo, s.origem === 'automatico' ? 'AUTOMÁTICO' : 'MANUAL', s.status === 'segregado' ? 'SEGREGADO' : 'RETIRADO',
+    fmtDH(s.criado_em), s.criado_por || '', fmtDH(s.retirado_em), s.retirado_por || '', s.observacao || '']);
+  const ws = XLSX.utils.aoa_to_sheet([cab, ...lin]); estilizar(ws, lin.length, cab.length);
+  ws['!cols'] = [11,40,14,11,11,11,20,12,12,15,18,15,18,40].map(w => ({ wch:w }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Segregados');
+  const porId = new Map(S.seg.map(s => [s.id, s]));
+  const cabH = ['DATA/HORA','QUEM','SKU','LOTE','AÇÃO','ALTERAÇÕES','OBSERVAÇÃO'];
+  const linH = [...(S.segHist || [])].sort((a, z) => a.id - z.id).map(h => { const s = porId.get(h.segregado_id) || {};
+    const alt = typeof h.alteracoes === 'string' ? JSON.parse(h.alteracoes || '{}') : (h.alteracoes || {});
+    return [fmtDH(h.em), h.por || '', s.codigo || '', s.lote || '', { criado:'SEGREGADO', editado:'EDITADO', retirado:'RETIRADO' }[h.acao] || h.acao,
+      Object.entries(alt).map(([c, v]) => `${NOME_CAMPO[c] || c}: ${valorCampo(c, v.de)} → ${valorCampo(c, v.para)}`).join(' | '), h.observacao || '']; });
+  const wsH = XLSX.utils.aoa_to_sheet([cabH, ...linH]); estilizar(wsH, linH.length, cabH.length);
+  wsH['!cols'] = [15,18,11,14,12,50,45].map(w => ({ wch:w }));
+  XLSX.utils.book_append_sheet(wb, wsH, 'Histórico');
+  XLSX.writeFile(wb, `Produto_Segregado_${hojeStr()}.xlsx`);
+}
 
 /* =====================================================================
    PEDIDOS SOLICITADOS (mesmo estilo do sistema da Qualidade)
@@ -1960,9 +2193,9 @@ function imprimirEtiquetas(labels, k) {
 /* =====================================================================
    LOG DE ATIVIDADES (quem fez o quê e quando) — só o administrador vê
    ===================================================================== */
-const LOG_CAT = { home:'Início', base:'Base de dados', estoque:'Estoque', inicio:'Inventário', inventarios:'Inventário', contagem:'Contagem', relatorio:'Inventário', exportar:'Inventário',
+const LOG_CAT = { home:'Início', base:'Base de dados', estoque:'Estoque', segregado:'Segregado', inicio:'Inventário', inventarios:'Inventário', contagem:'Contagem', relatorio:'Inventário', exportar:'Inventário',
   pedidos:'Pedidos', andamento:'Andamento', historico:'Histórico', usuarios:'Usuários', log:'Log' };
-const LOG_COR = { 'Acesso':'t-pend', 'Pedidos':'t-pos', 'Andamento':'t-tr', 'Estoque':'t-ok', 'Inventário':'t-rec', 'Contagem':'t-ok', 'Usuários':'t-neg', 'Base de dados':'t-pos', 'Início':'t-pend' };
+const LOG_COR = { 'Acesso':'t-pend', 'Pedidos':'t-pos', 'Andamento':'t-tr', 'Estoque':'t-ok', 'Inventário':'t-rec', 'Contagem':'t-ok', 'Usuários':'t-neg', 'Base de dados':'t-pos', 'Início':'t-pend', 'Segregado':'t-dat' };
 function logar(acao, detalhe = '', ref = '') {   // grava e segue em frente: se o log falhar, nada trava no sistema
   if (!S.perfil) return Promise.resolve();
   try {
@@ -2382,7 +2615,7 @@ async function pBase() {
     <div class="card">
       <h3>Subir relatório de saldo do sistema</h3>
       <div class="peq" style="line-height:1.6">Entra só o <b>armazém 11 – AMOSTRAS</b>. Aceita o relatório de <b>Saldos por Lote</b> exportado do sistema (.xml), Excel (.xlsx/.xls), .csv, .txt ou colado do Excel.
-        O sistema lê sozinho as colunas que precisa: <b>Produto, Lote, Armazém, Saldo, Empenho, Data, Validade, Fabricação</b> e <b>Descrição</b> (quando o relatório tiver).
+        O sistema lê sozinho as colunas que precisa: <b>Produto, Lote, Armazém, Saldo, Data, Validade, Fabricação</b> e <b>Descrição</b> (quando o relatório tiver).
         Cabeçalhos repetidos e linhas de título são ignorados; SKU + lote repetido é somado.</div>
       <div class="linha" style="margin-top:12px">
         <label class="btn">📂 Escolher arquivo<input type="file" id="fBase" accept=".xml,.xlsx,.xls,.csv,.txt,.tsv" multiple hidden></label>
@@ -2431,9 +2664,9 @@ async function pBase() {
 function tabelaBase() {
   const el = $('tabBase'); if (!el) return;
   const lista = filtrar(S.base, S.bBase), por = 100, pg = S.pgBase || 0, vis = lista.slice(pg*por, pg*por+por);
-  el.innerHTML = `<div class="tabela"><table><thead><tr><th>Produto</th><th>Descrição</th><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th class="n">Empenho</th><th>Data</th><th>Validade</th><th>Fabricação</th></tr></thead><tbody>
+  el.innerHTML = `<div class="tabela"><table><thead><tr><th>Produto</th><th>Descrição</th><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th>Data</th><th>Validade</th><th>Fabricação</th></tr></thead><tbody>
     ${vis.map(x => `<tr><td><b>${esc(x.codigo)}</b></td><td>${x.descricao ? esc(x.descricao) : '<span class="tag t-rec">sem descrição</span>'}</td><td>${esc(x.lote)}</td><td>${esc(x.armazem)}</td>
-      <td class="n">${fmtN(x.saldo)}</td><td class="n">${Number(x.empenho) ? fmtN(x.empenho) : ''}</td><td>${fmtData(x.data_ref)}</td><td>${fmtData(x.validade)}</td><td>${fmtData(x.fabricacao)}</td></tr>`).join('')}
+      <td class="n">${fmtN(x.saldo)}</td><td>${fmtData(x.data_ref)}</td><td>${fmtData(x.validade)}</td><td>${fmtData(x.fabricacao)}</td></tr>`).join('')}
   </tbody></table></div>${paginacao(lista.length, pg, por, 'pgBase')}`;
 }
 function pgBase(p) { S.pgBase = p; tabelaBase(); }
@@ -2554,7 +2787,7 @@ function decodificar(buf) {
   if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
   if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
   const u = new TextDecoder('utf-8').decode(buf);
-  return u.includes('�') ? new TextDecoder('windows-1252').decode(buf) : u;
+  return u.includes('\uFFFD') ? new TextDecoder('windows-1252').decode(buf) : u;
 }
 async function lerTabelasArquivo(f) {
   const buf = await f.arrayBuffer();
@@ -2676,9 +2909,9 @@ function areaImportacao() {
       ${!imp.zerados && zerados ? ` · ${zerados} lotes com saldo zero ficaram de fora` : ''}${agrupadas.length ? ` · <b>${agrupadas.length}</b> somados (destacados)` : ''}</div>
     ${semDesc.length ? `<div class="aviso"><b>${semDesc.length} SKUs sem descrição</b> (o relatório não traz a descrição e eles ainda não estão no cadastro).
       Pode salvar assim e preencher depois em “Cadastro de descrições”, ou adicionar aqui também um relatório que tenha a descrição.</div>` : ''}
-    <div class="tabela" style="max-height:320px"><table><thead><tr><th>Produto</th><th>Descrição</th><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th class="n">Empenho</th><th>Validade</th><th>Fabricação</th><th>Somado</th></tr></thead><tbody>
+    <div class="tabela" style="max-height:320px"><table><thead><tr><th>Produto</th><th>Descrição</th><th>Lote</th><th>Armz.</th><th class="n">Saldo</th><th>Validade</th><th>Fabricação</th><th>Somado</th></tr></thead><tbody>
       ${[...agrupadas, ...finais.filter(f => f.n === 1)].slice(0, 200).map(f => `<tr ${f.n>1?'class="r-rec"':''}><td><b>${esc(f.codigo)}</b></td><td>${f.descricao ? esc(f.descricao) : '<span class="tag t-rec">sem descrição</span>'}</td><td>${esc(f.lote)}</td>
-        <td>${esc(f.armazem)}</td><td class="n">${fmtN(f.sistema)}</td><td class="n">${f.empenho ? fmtN(f.empenho) : ''}</td><td>${fmtData(f.validade)}</td><td>${fmtData(f.fabricacao)}</td><td>${f.n>1?`${f.n} linhas`:''}</td></tr>`).join('')}
+        <td>${esc(f.armazem)}</td><td class="n">${fmtN(f.sistema)}</td><td>${fmtData(f.validade)}</td><td>${fmtData(f.fabricacao)}</td><td>${f.n>1?`${f.n} linhas`:''}</td></tr>`).join('')}
     </tbody></table></div>
     ${finais.length > 200 ? `<div class="peq" style="margin-top:4px">Mostrando 200 de ${finais.length}.</div>` : ''}
     <div class="linha" style="margin-top:12px;justify-content:flex-end"><button class="btn verde" id="btnSalvarBase" ${finais.length?'':'disabled'}>💾 Salvar como base de dados (${finais.length} lotes)</button></div>`;
@@ -2701,7 +2934,7 @@ async function salvarBase() {
     const origem = (imp.arquivos.map(a => a.nome).join(' + ') + (refs.length ? ` (ref. ${refs.join(', ')})` : '')).slice(0, 250);
     const agora = new Date().toISOString();
     const regs = finais.map(f => ({ codigo:f.codigo, descricao:f.descricao || null, lote:f.lote || null, armazem:f.armazem || null,
-      armazem_nome:f.armazemNome || null, saldo:f.sistema, empenho:f.empenho || 0, data_ref:f.data_ref, validade:f.validade,
+      armazem_nome:f.armazemNome || null, saldo:f.sistema, empenho:0, data_ref:f.data_ref, validade:f.validade,
       fabricacao:f.fabricacao, origem, carregado_em:agora, carregado_por:S.perfil.nome }));
     for (let i = 0; i < regs.length; i += 500) {
       btn.textContent = `Salvando ${Math.min(i + 500, regs.length)} de ${regs.length}...`;
