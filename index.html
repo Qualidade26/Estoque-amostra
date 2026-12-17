@@ -1502,7 +1502,7 @@ function exportarDescartes() {
    ===================================================================== */
 const LOGO_FO = 'data:image/png;base64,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';
 const MOTIVOS_FO = [['descarte','Descarte'],['doacao','Doação'],['uso','Uso Interno'],['treinamento','Treinamento'],['abastecimento','Abastecimento'],['avaria','Avaria'],['outros','Outros']];
-const GRUPO_FO = { perfuro:'Perfurocortante', nao:'Não perfurocortante', todos:'Perfuro e não perfuro' };
+const GRUPO_FO = { perfuro:'Perfurocortante', nao:'Não perfurocortante', todos:'Perfuro e não perfuro (juntos)' };
 const AUT_PADRAO = [['Controladoria','Miguel Souza Dias Pinto'],['Qualidade','Emanuel Vetorazzo Faloci'],['Logística','Roberta Ferreira da Costa']];
 const fmtR = v => vazio(v) ? '' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
 const fmtR4 = v => vazio(v) ? '' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:4 });
@@ -1763,19 +1763,23 @@ async function pFormulario() {
   const forms = [...S.forms].sort((a, z) => z.id - a.id);
   $('view').innerHTML = `<div class="page">
     <div class="linha entre" style="margin-bottom:14px"><div class="peq" style="max-width:760px;line-height:1.6">Monte o <b>FO.LG.007 – Formulário de Solicitação para Destinação de Materiais</b> com os lotes segregados,
-      escolhendo se é de <b>perfurocortante</b> ou <b>não perfurocortante</b>: os lotes segregados daquela classificação entram sozinhos. O custo vem da <b>Base de Custo</b>. Depois de assinado, use <b>Dar baixa</b> para descartar os itens do formulário.</div>
+      escolhendo se é de <b>perfurocortante</b>, <b>não perfurocortante</b> ou <b>os dois juntos</b>: os lotes segregados daquela classificação entram sozinhos. O custo vem da <b>Base de Custo</b>. Depois de assinado, use <b>Dar baixa</b> para descartar os itens do formulário.</div>
       ${podeForm() ? '<button class="btn segEd" id="btnNovoForm">+ Novo formulário</button>' : ''}</div>
     <div id="novoForm"></div>
-    <div class="card"><h3>Formulários emitidos</h3>
+    <div class="card"><div class="linha entre"><h3 style="margin:0">Formulários emitidos</h3>${podeForm() ? '<button class="btn secondary small segEd" id="btnJuntar" disabled>🔗 Juntar selecionados em um só</button>' : ''}</div>
+      ${podeForm() && forms.some(f => f.status !== 'baixado') ? '<div class="peq" style="margin:6px 0 10px">Marque 2 ou mais formulários emitidos (ex.: o de perfuro e o de não perfuro) e clique em <b>Juntar</b> para virar um formulário só.</div>' : ''}
       ${!forms.length ? '<div class="vazio">Nenhum formulário ainda.</div>' : `<div class="tabela"><table><thead><tr><th>Número</th><th>Data</th><th>Classificação</th><th>Motivo</th><th class="n">Itens</th><th class="n">Qtd.</th><th class="n">Custo total</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${forms.map(f => { const it = f.itens || []; return `<tr><td><b>${esc(f.numero || '#' + f.id)}</b><span class="quem">${esc(f.criado_por || '')}</span></td><td>${fmtData(f.data_solicitacao)}</td>
+      ${forms.map(f => { const it = f.itens || []; return `<tr><td>${f.status !== 'baixado' && podeForm() ? `<input type="checkbox" class="foJunta segEd" data-id="${f.id}" title="Marcar para juntar" style="margin-right:6px">` : ''}<b>${esc(f.numero || '#' + f.id)}</b><span class="quem">${esc(f.criado_por || '')}</span></td><td>${fmtData(f.data_solicitacao)}</td>
         <td>${f.grupo === 'perfuro' ? tagPerf(true) : f.grupo === 'nao' ? tagPerf(false) : esc(GRUPO_FO[f.grupo] || '')}</td><td>${esc((MOTIVOS_FO.find(m => m[0] === f.motivo) || [,''])[1])}</td>
         <td class="n">${it.length}</td><td class="n">${fmtN(it.reduce((a, x) => a + Number(x.quantidade || 0), 0))}</td><td class="n"><b>${fmtR(f.custo_total)}</b></td>
         <td>${f.status === 'baixado' ? `<span class="tag t-neg">Baixado</span><span class="quem">${fmtDH(f.baixado_em)}</span>` : '<span class="tag t-pos">Emitido</span>'}</td>
         <td style="white-space:nowrap"><button class="btn secondary small" onclick="verFormulario(${f.id})">👁 Abrir</button>
-          <button class="btn secondary small" onclick="baixarFormulario(${f.id})">📥 Excel</button></td></tr>`; }).join('')}
+          <button class="btn secondary small" onclick="baixarFormulario(${f.id})">📥 Excel</button>
+          <button class="btn secondary small" onclick="baixarFormularioPdf(${f.id})">📄 PDF</button></td></tr>`; }).join('')}
       </tbody></table></div>`}
     </div></div>`;
+  if ($('btnJuntar')) { const at = () => $('btnJuntar').disabled = document.querySelectorAll('.foJunta:checked').length < 2;
+    document.querySelectorAll('.foJunta').forEach(c => c.onchange = at); $('btnJuntar').onclick = juntarFormularios; }
   if ($('btnNovoForm')) $('btnNovoForm').onclick = () => { S.nf = novoFormEstado(); desenharNovoForm(); $('novoForm').scrollIntoView({ behavior:'smooth' }); };
 }
 function novoFormEstado() {
@@ -1795,7 +1799,7 @@ function itensFormCandidatos() {
 function desenharNovoForm() {
   const el = $('novoForm'); if (!el || !S.nf) return;
   const nf = S.nf, cand = itensFormCandidatos();
-  const doGrupo = x => nf.grupo === 'perfuro' ? x.perf === true : nf.grupo === 'nao' ? x.perf === false : false;
+  const doGrupo = x => nf.grupo === 'perfuro' ? x.perf === true : nf.grupo === 'nao' ? x.perf === false : nf.grupo === 'todos' ? x.perf === true || x.perf === false : false;
   const doForm = cand.filter(doGrupo), sel = doForm.filter(x => nf.sel.has(x.s.id));
   const soma = l => arred(l.reduce((a, x) => a + (x.total || 0), 0));
   const semClass = cand.filter(x => x.perf === null), semCusto = sel.filter(x => !(x.custo > 0));
@@ -1803,12 +1807,12 @@ function desenharNovoForm() {
   el.innerHTML = `<div class="card" style="border:2px solid var(--blue-accent)">
     <div class="linha entre"><h3 style="margin:0">Novo formulário · FO.LG.007</h3><button class="btn secondary small" onclick="S.nf=null;$('novoForm').innerHTML=''">✕ Fechar</button></div>
     <div class="campo" style="margin-top:12px"><label>Este formulário é de</label>
-      <div class="seg" id="nfGrupo" style="max-width:520px">${[['perfuro','🔴 Perfurocortante'],['nao','🟢 Não perfurocortante']].map(([k, n]) =>
-        `<button type="button" data-g="${k}" class="${nf.grupo === k ? 'ativo' : ''}">${n} (${cand.filter(x => x.perf === (k === 'perfuro')).length})</button>`).join('')}</div></div>
+      <div class="seg" id="nfGrupo" style="max-width:780px">${[['perfuro','🔴 Perfurocortante'],['nao','🟢 Não perfurocortante'],['todos','🔴🟢 Os dois juntos']].map(([k, n]) =>
+        `<button type="button" data-g="${k}" class="${nf.grupo === k ? 'ativo' : ''}">${n} (${cand.filter(x => k === 'todos' ? x.perf !== null : x.perf === (k === 'perfuro')).length})</button>`).join('')}</div></div>
     ${!cand.length ? '<div class="aviso" style="margin-top:12px">Não há lotes segregados. Segregue os lotes em <b>Produto Segregado</b> primeiro.</div>'
-    : !nf.grupo ? '<div class="aviso azul" style="margin-top:12px">Escolha acima se o formulário é de <b>Perfurocortante</b> ou <b>Não perfurocortante</b>: o sistema puxa os lotes segregados dessa classificação.</div>' : `
+    : !nf.grupo ? '<div class="aviso azul" style="margin-top:12px">Escolha acima se o formulário é de <b>Perfurocortante</b>, <b>Não perfurocortante</b> ou <b>os dois juntos</b> (um formulário só, separado em dois blocos): o sistema puxa os lotes segregados dessa classificação.</div>' : `
     <div class="grid g-kpi" style="margin-top:12px">
-      <div class="kpi"><div class="rot">No segregado (${nf.grupo === 'perfuro' ? 'perfuro' : 'não perfuro'})</div><div class="val">${doForm.length}</div><div class="det">${fmtN(qtd(doForm))} un. · ${fmtR(soma(doForm))}</div></div>
+      <div class="kpi"><div class="rot">No segregado (${nf.grupo === 'perfuro' ? 'perfuro' : nf.grupo === 'nao' ? 'não perfuro' : 'perfuro + não perfuro'})</div><div class="val">${doForm.length}</div><div class="det">${fmtN(qtd(doForm))} un. · ${fmtR(soma(doForm))}</div></div>
       <div class="kpi pos"><div class="rot">No formulário</div><div class="val">${sel.length}</div><div class="det">${fmtN(qtd(sel))} un. · ${fmtR(soma(sel))}</div></div>
       <div class="kpi ${doForm.length - sel.length ? 'warn' : 'ok'}"><div class="rot">Fora do formulário</div><div class="val">${doForm.length - sel.length}</div><div class="det">lotes desmarcados</div></div>
       <div class="kpi ${semClass.length ? 'warn' : 'ok'}"><div class="rot">Sem classificação</div><div class="val">${semClass.length}</div><div class="det">não entram</div></div>
@@ -1818,7 +1822,7 @@ function desenharNovoForm() {
     <div class="tabela" style="max-height:380px"><table><thead><tr><th style="width:30px"></th><th>Código</th><th>Descrição</th><th>Lote</th><th>Validade</th><th class="n">Qtd. segregada</th><th class="n">Custo unit.</th><th class="n">Custo total</th><th>Motivo da segregação</th><th>Segregado em</th></tr></thead><tbody>
       ${doForm.map(x => `<tr class="${nf.sel.has(x.s.id) ? '' : ''}" style="${nf.sel.has(x.s.id) ? '' : 'color:#98a2b3'}">
         <td><input type="checkbox" class="nfCb" data-id="${x.s.id}" ${nf.sel.has(x.s.id) ? 'checked' : ''}></td>
-        <td><b>${esc(x.s.codigo)}</b></td><td>${esc(x.s.descricao)}</td><td>${esc(x.s.lote)}</td><td>${fmtData(x.s.validade)}</td><td class="n"><b>${fmtN(x.s.quantidade)}</b></td>
+        <td><b>${esc(x.s.codigo)}</b>${nf.grupo === 'todos' ? ' ' + tagPerf(x.perf) : ''}</td><td>${esc(x.s.descricao)}</td><td>${esc(x.s.lote)}</td><td>${fmtData(x.s.validade)}</td><td class="n"><b>${fmtN(x.s.quantidade)}</b></td>
         <td class="n">${x.custo > 0 ? fmtR4(x.custo) : '<span class="tag t-rec">sem custo</span>'}</td><td class="n">${fmtR(x.total || 0)}</td>
         <td>${tagMotivo(x.s.motivo)}</td><td>${fmtDH(x.s.criado_em)}</td></tr>`).join('') || '<tr><td colspan="10" class="vazio">Nenhum lote segregado com esta classificação.</td></tr>'}
       ${sel.length ? `<tr><td colspan="5"><b>Total do formulário</b></td><td class="n"><b>${fmtN(qtd(sel))}</b></td><td></td><td class="n"><b>${fmtR(soma(sel))}</b></td><td colspan="2"></td></tr>` : ''}
@@ -1845,7 +1849,7 @@ function desenharNovoForm() {
     document.querySelectorAll('.nfAut').forEach(i => nf.autorizadores[Number(i.dataset.i)].gestor = i.value); };
   el.querySelectorAll('input,select,textarea').forEach(i => { if (!i.classList.contains('nfCb')) i.addEventListener('change', guardar); });
   $('nfGrupo').querySelectorAll('button').forEach(b => b.onclick = () => { guardar(); nf.grupo = b.dataset.g;
-    nf.sel = new Set(cand.filter(x => x.perf === (nf.grupo === 'perfuro')).map(x => x.s.id)); desenharNovoForm(); });
+    nf.sel = new Set(cand.filter(doGrupo).map(x => x.s.id)); desenharNovoForm(); });
   el.querySelectorAll('.nfCb').forEach(cb => cb.onchange = () => { guardar(); const id = Number(cb.dataset.id); cb.checked ? nf.sel.add(id) : nf.sel.delete(id); desenharNovoForm(); });
   if ($('nfTodos')) { $('nfTodos').onclick = () => { guardar(); doForm.forEach(x => nf.sel.add(x.s.id)); desenharNovoForm(); };
     $('nfNenhum').onclick = () => { guardar(); nf.sel.clear(); desenharNovoForm(); }; }
@@ -1854,7 +1858,7 @@ function desenharNovoForm() {
 async function gerarFormularios(sel) {
   const nf = S.nf;
   if (!nf.solicitante.trim() || !nf.responsavel_baixa.trim()) return toast('Preencha os nomes dos responsáveis.', 'erro');
-  if (!nf.grupo) return toast('Escolha se o formulário é de Perfurocortante ou Não perfurocortante.', 'erro');
+  if (!nf.grupo) return toast('Escolha se o formulário é de Perfurocortante, Não perfurocortante ou os dois juntos.', 'erro');
   const grupos = [[nf.grupo, sel]];
   const ids = [];
   try {
@@ -1890,10 +1894,11 @@ function verFormulario(id) {
       <tr><td colspan="7" style="${th}">2.0 - DADOS DA TRANSFERÊNCIA</td></tr>
       <tr><td colspan="5" style="${cel}">Nome do Responsável Pela Baixa: <b>${esc(f.responsavel_baixa)}</b></td><td colspan="2" style="${cel}">Data: <b>${fmtData(f.data_baixa)}</b></td></tr>
       <tr><td style="${cel}">Armazém de Origem:</td><td colspan="2" style="${cel}"><b>${esc(f.armazem_origem)}</b></td><td colspan="4" style="${cel}">Destino: <b>${esc(f.destino)}</b></td></tr>
-      <tr><td colspan="7" style="${th}">3.0 - DADOS DO PRODUTO · ${esc((GRUPO_FO[f.grupo] || '').toUpperCase())}</td></tr>
+      <tr><td colspan="7" style="${th}">3.0 - DADOS DO PRODUTO · ${esc(tituloSecao3(f))}</td></tr>
       <tr><td style="${th}">Código</td><td style="${th}">Descrição</td><td style="${th}">Lote</td><td style="${th}">Validade</td><td style="${th}">Quantidade</td><td style="${th}">Custo Unitário</td><td style="${th}">Custo Total</td></tr>
-      ${it.map(x => `<tr><td style="${cel};text-align:center">${esc(x.codigo)}</td><td style="${cel}">${esc(x.descricao)}</td><td style="${cel};text-align:center">${esc(x.lote)}</td>
-        <td style="${cel};text-align:center">${fmtData(x.validade)}</td><td style="${cel};text-align:right">${fmtN(x.quantidade)}</td><td style="${cel};text-align:right">${fmtR4(x.custo_unit)}</td><td style="${cel};text-align:right">${fmtR(x.custo_total)}</td></tr>`).join('')}
+      ${linhasItensForm(f).map(l => l.tipo === 'sub' ? `<tr><td colspan="7" style="${cel};background:#e4ecf7;font-weight:700">${esc(l.txt)} · ${l.n} item(ns) · ${fmtN(l.qtd)} un. · Subtotal ${fmtR(l.total)}</td></tr>` : (x => `<tr><td style="${cel};text-align:center">${esc(x.codigo)}</td><td style="${cel}">${esc(x.descricao)}</td><td style="${cel};text-align:center">${esc(x.lote)}</td>
+        <td style="${cel};text-align:center">${fmtData(x.validade)}</td><td style="${cel};text-align:right">${fmtN(x.quantidade)}</td><td style="${cel};text-align:right">${fmtR4(x.custo_unit)}</td><td style="${cel};text-align:right">${fmtR(x.custo_total)}</td></tr>`)(l.x)).join('')}
+      <tr><td colspan="4" style="${cel};background:#e4ecf7;font-weight:700">TOTAL</td><td style="${cel};background:#e4ecf7;text-align:right;font-weight:700">${fmtN(it.reduce((a, x) => a + Number(x.quantidade || 0), 0))}</td><td style="${cel};background:#e4ecf7"></td><td style="${cel};background:#e4ecf7;text-align:right;font-weight:700">${fmtR(f.custo_total)}</td></tr>
       <tr><td colspan="7" style="${cel};height:46px;vertical-align:top">OBSERVAÇÕES GERAIS: Custo total: <b>${fmtR(f.custo_total)}</b>${f.observacoes ? ' · ' + esc(f.observacoes) : ''}</td></tr>
       <tr><td colspan="7" style="${th}">4.0 - DADOS DOS AUTORIZADORES</td></tr>
       <tr><td style="${th}">Departamento</td><td colspan="2" style="${th}">Gestor da Área</td><td colspan="3" style="${th}">Assinatura</td><td style="${th}">Data</td></tr>
@@ -1902,7 +1907,8 @@ function verFormulario(id) {
     <div class="modal-acoes">
       ${f.status !== 'baixado' && pode('formulario', 'editar') ? `<button class="btn perigo segEd" style="margin-right:auto" onclick="excluirFormulario(${f.id})">Excluir</button>` : ''}
       <button class="btn secondary" onclick="fecharModal()">Fechar</button>
-      <button class="btn secondary" onclick="baixarFormulario(${f.id})">📥 Baixar Excel (FO.LG.007)</button>
+      <button class="btn secondary" onclick="baixarFormulario(${f.id})">📥 Baixar Excel</button>
+      <button class="btn secondary" onclick="baixarFormularioPdf(${f.id})">📄 Baixar PDF</button>
       ${f.status !== 'baixado' && pode('descarte', 'editar') ? `<button class="btn perigo desEd" onclick="baixaFormulario(${f.id})">🗑 Dar baixa (descartar itens)</button>` : ''}
     </div>`, true);
 }
@@ -1975,11 +1981,15 @@ async function baixarFormulario(id) {
   caixa('B11:F11', `Nome do Responsável Pela Baixa: ${f.responsavel_baixa || ''}`); caixa('G11:H11', `Data: ${fmtData(f.data_baixa)}`); alt(11, 30);
   for (let r = 12; r <= 15; r++) { caixa(`B${r}`, 'Armazém de Origem:'); caixa(`C${r}:D${r}`, r === 12 ? (f.armazem_origem || '') : '', { h:'center' });
     caixa(`E${r}:H${r}`, r === 12 ? ` Destino: ${f.destino || ''}` : ' Destino:'); alt(r, 30); }
-  caixa('B16:H16', `3.0 - DADOS DO PRODUTO · ${(GRUPO_FO[f.grupo] || '').toUpperCase()}`, { b:true, h:'center', fill:true }); alt(16, 30);
+  caixa('B16:H16', `3.0 - DADOS DO PRODUTO · ${tituloSecao3(f)}`, { b:true, h:'center', fill:true }); alt(16, 30);
   ['Código','Descrição','Lote','Validade','Quantidade','Custo Unitário','Custo Total'].forEach((t, i) => caixa(ws.getCell(17, i + 2).address, t, { h:'center', fill:true })); alt(17, 30);
-  const itens = f.itens || [], n = Math.max(itens.length, 14);
+  const linhas = linhasItensForm(f), n = Math.max(linhas.length, 14);
+  const azul2 = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFE4ECF7' } };
   for (let k = 0; k < n; k++) {
-    const r = 18 + k, x = itens[k];
+    const r = 18 + k, l = linhas[k];
+    if (l && l.tipo === 'sub') { caixa(`B${r}:H${r}`, `${l.txt}  ·  ${l.n} item(ns)  ·  ${fmtN(l.qtd)} un.  ·  Subtotal ${fmtR(l.total)}`, { sz:14, b:true });
+      for (let c = 2; c <= 8; c++) ws.getCell(r, c).fill = azul2; alt(r, 28); continue; }
+    const x = l ? l.x : null;
     caixa(`B${r}`, x ? x.codigo : '', { sz:14, h:'center' }); caixa(`C${r}`, x ? x.descricao || '' : '', { sz:14 });
     caixa(`D${r}`, x ? x.lote || '' : '', { sz:14, h:'center' });
     caixa(`E${r}`, x && x.validade ? (([a, m, d]) => new Date(Date.UTC(a, m - 1, d)))(String(x.validade).slice(0, 10).split('-').map(Number)) : '', { sz:14, h:'center', fmt:'dd/mm/yyyy' });
@@ -2002,6 +2012,146 @@ async function baixarFormulario(id) {
   const buf = await wb.xlsx.writeBuffer();
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = `${f.numero || 'FO.LG.007'} - ${GRUPO_FO[f.grupo] || ''}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+
+/* =====================================================================
+   PDF DO FO.LG.007 (gerado no próprio navegador, sem biblioteca externa)
+   ===================================================================== */
+const PDF_W = { n:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,556,278,556,500,1000,556,556,333,1000,667,333,1000,556,611,556,556,278,278,500,500,350,556,1000,333,1000,556,333,944,556,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556] };
+const PDF_CP = { '€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159 };
+function pdfCod(ch) { const c = ch.charCodeAt(0); if (c >= 32 && c < 127) return c; if (c >= 160 && c <= 255) return c; return PDF_CP[ch] || 63; }
+function pdfLarg(txt, tam, neg) { const w = neg ? PDF_W.b : PDF_W.n; let s = 0; for (const ch of String(txt)) { const c = pdfCod(ch); s += w[c - 32] || 556; } return s * tam / 1000; }
+function pdfStr(txt) { let o = ''; for (const ch of String(txt)) { const c = pdfCod(ch); const x = String.fromCharCode(c); o += (x === '(' || x === ')' || x === '\\') ? '\\' + x : x; } return '(' + o + ')'; }
+function pdfQuebra(txt, larg, tam, neg) {
+  const pal = String(txt || '').split(/\s+/).filter(Boolean), lin = []; let atual = '';
+  for (const p of pal) { const t = atual ? atual + ' ' + p : p; if (pdfLarg(t, tam, neg) <= larg || !atual) atual = t; else { lin.push(atual); atual = p; } }
+  if (atual) lin.push(atual);
+  return lin.map(l => { while (pdfLarg(l, tam, neg) > larg && l.length > 1) l = l.slice(0, -1); return l; });
+}
+async function pdfLogoJpeg() {
+  const img = new Image(); img.src = LOGO_FO; await img.decode();
+  const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0);
+  return { w:cv.width, h:cv.height, bin:atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]) };
+}
+function linhasItensForm(f) {
+  const it = [...(f.itens || [])];
+  if (f.grupo !== 'todos') return it.map(x => ({ tipo:'item', x }));
+  const out = [];
+  [[true, 'PERFUROCORTANTE'], [false, 'NÃO PERFUROCORTANTE'], [null, 'SEM CLASSIFICAÇÃO']].forEach(([p, nome]) => {
+    const l = it.filter(x => (x.perfuro === true ? true : x.perfuro === false ? false : null) === p); if (!l.length) return;
+    out.push({ tipo:'sub', txt:nome, n:l.length, qtd:l.reduce((a, x) => a + Number(x.quantidade || 0), 0), total:arred(l.reduce((a, x) => a + Number(x.custo_total || 0), 0)) });
+    l.forEach(x => out.push({ tipo:'item', x }));
+  });
+  return out;
+}
+const tituloSecao3 = f => f.grupo === 'todos' ? 'PERFUROCORTANTE E NÃO PERFUROCORTANTE' : (GRUPO_FO[f.grupo] || '').toUpperCase();
+async function baixarFormularioPdf(id) {
+  const f = S.forms.find(x => x.id === id); if (!f) return;
+  let logo; try { logo = await pdfLogoJpeg(); } catch { logo = null; }
+  const PW = 595.28, PH = 841.89, M = 28, LW = PW - 2 * M, AZUL = '0.776 0.851 0.945', AZUL2 = '0.894 0.925 0.969';
+  const paginas = []; let ops = [], y = 0;
+  const Y = (yy, h) => (PH - yy - h).toFixed(2);
+  const caixa = (x, yy, w, h, fill) => ops.push(`${fill ? fill + ' rg ' : ''}${x.toFixed(2)} ${Y(yy, h)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill ? 'B' : 'S'}`);
+  const texto = (x, yy, w, h, t, o = {}) => {
+    const tam = o.tam || 8, neg = !!o.b, lin = o.quebra ? pdfQuebra(t, w - 6, tam, neg).slice(0, o.max || 3) : [String(t ?? '')];
+    const alt = tam * 1.15, y0 = o.topo ? yy + 3 + tam : yy + (h - lin.length * alt) / 2 + tam * 0.85;
+    lin.forEach((l, i) => { let s = l; while (pdfLarg(s, tam, neg) > w - 6 && s.length > 1) s = s.slice(0, -1);
+      const lw = pdfLarg(s, tam, neg), xx = o.h === 'c' ? x + (w - lw) / 2 : o.h === 'd' ? x + w - 3 - lw : x + 3;
+      ops.push(`0 0 0 rg BT /${neg ? 'F2' : 'F1'} ${tam} Tf ${xx.toFixed(2)} ${(PH - (y0 + i * alt)).toFixed(2)} Td ${pdfStr(s)} Tj ET`); });
+  };
+  const cel = (x, w, h, t, o = {}) => { caixa(x, y, w, h, o.fill); if (t !== undefined && t !== '') texto(x, y, w, h, t, o); };
+  const barra = (t, h = 15) => { cel(M, LW, h, t, { fill:AZUL, b:true, h:'c', tam:8.5 }); y += h; };
+  const COLS = [62, 168, 62, 58, 52, 64, LW - 466];
+  const cabItens = () => { let x = M; ['Código','Descrição','Lote','Validade','Quantidade','Custo Unitário','Custo Total'].forEach((t, i) => { cel(x, COLS[i], 16, t, { fill:AZUL, b:true, h:'c', tam:7.5 }); x += COLS[i]; }); y += 16; };
+  const novaPagina = cont => {
+    if (ops.length) paginas.push(ops); ops = ['0.6 w 0 0 0 RG']; y = M;
+    cel(M, 112, 50); cel(M + 112, LW - 224, 50, 'SISTEMA DE GESTÃO DA QUALIDADE', { b:true, h:'c', tam:12 });
+    cel(PW - M - 112, 112, 17, 'FO.LG.007', { b:true, h:'c', tam:9 }); y += 17; cel(PW - M - 112, 112, 16, 'Revisão 02', { h:'c', tam:8 }); y += 16;
+    caixa(PW - M - 112, y, 112, 17); ops.push('%PAGINA%'); const yPag = y; y = M;
+    if (logo) { const ah = 34, aw = ah * logo.w / logo.h, lw = Math.min(aw, 100), lh = lw * logo.h / logo.w; ops.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${(M + (112 - lw) / 2).toFixed(2)} ${Y(M + (50 - lh) / 2, lh)} cm /Im1 Do Q`); }
+    ops.pagY = yPag; y += 50;
+    cel(M, LW, 20, 'FORMULÁRIO DE SOLICITAÇÃO PARA DESTINAÇÃO DE MATERIAIS', { b:true, h:'c', tam:10 }); y += 20;
+    if (cont) { y += 6; barra(`3.0 - DADOS DO PRODUTO · ${tituloSecao3(f)} (continuação)`); cabItens(); }
+  };
+  const cabe = h => y + h <= PH - M;
+  novaPagina(false); y += 6;
+  barra('1.0 - DADOS DO SOLICITANTE');
+  cel(M, LW - 150, 18, `Nome do Responsável pela Baixa: ${f.solicitante || ''}`); cel(PW - M - 150, 150, 18, `Data: ${fmtData(f.data_solicitacao)}`); y += 18;
+  cel(M, LW, 18, linhaMotivos(f.motivo).replace(/\s+/g, ' '), { tam:7.5 }); y += 18; y += 6;
+  barra('2.0 - DADOS DA TRANSFERÊNCIA');
+  cel(M, LW - 150, 18, `Nome do Responsável Pela Baixa: ${f.responsavel_baixa || ''}`); cel(PW - M - 150, 150, 18, `Data: ${fmtData(f.data_baixa)}`); y += 18;
+  cel(M, 110, 18, 'Armazém de Origem:'); cel(M + 110, 120, 18, f.armazem_origem || '', { h:'c', b:true }); cel(M + 230, LW - 230, 18, `Destino: ${f.destino || ''}`); y += 18; y += 6;
+  barra(`3.0 - DADOS DO PRODUTO · ${tituloSecao3(f)}`); cabItens();
+  for (const l of linhasItensForm(f)) {
+    if (l.tipo === 'sub') {
+      if (!cabe(16 + 22)) novaPagina(true);
+      cel(M, LW, 16, `${l.txt}  ·  ${l.n} item(ns)  ·  ${fmtN(l.qtd)} un.  ·  Subtotal ${fmtR(l.total)}`, { fill:AZUL2, b:true, tam:8 }); y += 16; continue;
+    }
+    const x = l.x, dl = pdfQuebra(x.descricao || '', COLS[1] - 6, 7.5).slice(0, 3), h = Math.max(18, dl.length * 8.6 + 6);
+    if (!cabe(h)) novaPagina(true);
+    const v = [x.codigo, x.descricao || '', x.lote || '', fmtData(x.validade), fmtN(x.quantidade), fmtR4(x.custo_unit || 0), fmtR(x.custo_total || 0)];
+    let xx = M; v.forEach((t, i) => { cel(xx, COLS[i], h, t, { tam:7.5, h:i === 1 ? 'e' : i >= 4 ? 'd' : 'c', quebra:i === 1 }); xx += COLS[i]; }); y += h;
+  }
+  const it = f.itens || [];
+  if (!cabe(16)) novaPagina(true);
+  cel(M, COLS.slice(0, 4).reduce((a, b) => a + b, 0), 16, 'TOTAL', { b:true, tam:8, fill:AZUL2 });
+  cel(M + COLS.slice(0, 4).reduce((a, b) => a + b, 0), COLS[4], 16, fmtN(it.reduce((a, x) => a + Number(x.quantidade || 0), 0)), { b:true, tam:8, h:'d', fill:AZUL2 });
+  cel(M + COLS.slice(0, 5).reduce((a, b) => a + b, 0), COLS[5], 16, '', { fill:AZUL2 });
+  cel(M + COLS.slice(0, 6).reduce((a, b) => a + b, 0), COLS[6], 16, fmtR(f.custo_total), { b:true, tam:8, h:'d', fill:AZUL2 }); y += 16;
+  const resto = 6 + 40 + 6 + 15 + 16 + 3 * 34 + 16 + 20;
+  if (!cabe(resto)) novaPagina(false);
+  y += 6; cel(M, LW, 40, `OBSERVAÇÕES GERAIS: Custo total: ${fmtR(f.custo_total)}${f.observacoes ? ' · ' + f.observacoes : ''}`, { tam:8, quebra:true, topo:true, max:4 }); y += 40; y += 6;
+  barra('4.0 - DADOS DOS AUTORIZADORES');
+  const AC = [100, 150, LW - 330, 80];
+  let xx = M; ['Departamento','Gestor da Área','Assinatura','Data'].forEach((t, i) => { cel(xx, AC[i], 16, t, { fill:AZUL, b:true, h:'c', tam:8 }); xx += AC[i]; }); y += 16;
+  for (const a of (f.autorizadores || [])) { xx = M; [a.departamento, a.gestor || '', '', ''].forEach((t, i) => { cel(xx, AC[i], 34, t, { tam:8 }); xx += AC[i]; }); y += 34; }
+  cel(M, 100, 16, 'DATA', { fill:AZUL, b:true, tam:7.5 }); cel(M + 100, LW - 100, 16, 'ITENS REVISADOS', { fill:AZUL, b:true, tam:7.5 }); y += 16;
+  cel(M, 100, 20, '16/10/2025', { tam:7.5 }); cel(M + 100, LW - 100, 20, "Inclusão o item de 'Avaria' no motivo da solicitação.", { tam:7.5 }); y += 20;
+  paginas.push(ops);
+  // número das páginas
+  const N = paginas.length;
+  paginas.forEach((p, i) => { const k = p.indexOf('%PAGINA%'); const t = `Página ${i + 1} de ${N}`, tam = 8, lw = pdfLarg(t, tam);
+    p[k] = `0 0 0 rg BT /F1 ${tam} Tf ${(PW - M - 112 + (112 - lw) / 2).toFixed(2)} ${(PH - (p.pagY + 17 / 2 + tam * 0.35)).toFixed(2)} Td ${pdfStr(t)} Tj ET`; });
+  // monta o arquivo PDF
+  const obj = []; const add = s => { obj.push(s); return obj.length; };
+  const cat = add(''), pags = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),
+    f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const im = logo ? add(`<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bin.length} >>\nstream\n${logo.bin}\nendstream`) : 0;
+  const kids = paginas.map(p => { const cont = p.join('\n'); const c = add(`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pags} 0 R /MediaBox [0 0 ${PW} ${PH}] /Contents ${c} 0 R /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${im ? ` /XObject << /Im1 ${im} 0 R >>` : ''} >> >>`); });
+  obj[cat - 1] = `<< /Type /Catalog /Pages ${pags} 0 R >>`;
+  obj[pags - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const pos = [];
+  obj.forEach((o, i) => { pos.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n` + pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${obj.length + 1} /Root ${cat} 0 R /Info << /Title ${pdfStr(f.numero || 'FO.LG.007')} /Producer (Estoque de Amostra) >> >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type:'application/pdf' }));
+  a.download = `${f.numero || 'FO.LG.007'} - ${GRUPO_FO[f.grupo] || ''}.pdf`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+/* juntar formulários emitidos em um só */
+async function juntarFormularios() {
+  const ids = [...document.querySelectorAll('.foJunta:checked')].map(c => Number(c.dataset.id));
+  const fs = ids.map(i => S.forms.find(f => f.id === i)).filter(f => f && f.status !== 'baixado').sort((a, z) => a.id - z.id);
+  if (fs.length < 2) return toast('Marque pelo menos 2 formulários emitidos para juntar.', 'erro');
+  if (!await confirmar(`Juntar <b>${fs.map(f => esc(f.numero)).join('</b> + <b>')}</b> em um formulário só?<br><br>Os formulários originais serão excluídos e um novo número será gerado. Os lotes continuam segregados.`, 'Juntar')) return;
+  const vistos = new Set(), itens = [];
+  fs.forEach(f => (f.itens || []).forEach(x => { if (!vistos.has(x.segregado_id)) { vistos.add(x.segregado_id); itens.push(x); } }));
+  itens.sort((a, z) => (a.perfuro === z.perfuro ? 0 : a.perfuro === true ? -1 : 1) || String(a.codigo).localeCompare(String(z.codigo)));
+  const gs = new Set(fs.map(f => f.grupo)), b = fs[0];
+  const reg = { grupo:gs.size === 1 ? b.grupo : 'todos', motivo:b.motivo, solicitante:b.solicitante, data_solicitacao:b.data_solicitacao, responsavel_baixa:b.responsavel_baixa,
+    data_baixa:b.data_baixa, armazem_origem:b.armazem_origem, destino:b.destino,
+    observacoes:[...new Set(fs.map(f => (f.observacoes || '').trim()).filter(Boolean))].join(' · ') || null, itens,
+    custo_total:arred(itens.reduce((a, x) => a + Number(x.custo_total || 0), 0)), autorizadores:b.autorizadores, status:'emitido', criado_por:S.perfil.nome };
+  const r = await sb.from('inv_formularios').insert(reg).select().single(); if (r.error) return toast(erroMsg(r.error), 'erro');
+  const numero = `FO.LG.007-${new Date().getFullYear()}-${String(r.data.id).padStart(4, '0')}`;
+  const u = await sb.from('inv_formularios').update({ numero }).eq('id', r.data.id); if (u.error) return toast(erroMsg(u.error), 'erro');
+  for (const f of fs) { const d = await sb.from('inv_formularios').delete().eq('id', f.id); if (d.error) toast(erroMsg(d.error), 'erro'); }
+  S.logRef = numero; toast(`Formulário ${numero} criado juntando ${fs.map(f => f.numero).join(' + ')}: ${itens.length} item(ns), ${fmtR(reg.custo_total)}.`, 'ok');
+  await pFormulario(); verFormulario(r.data.id);
 }
 
 /* =====================================================================
