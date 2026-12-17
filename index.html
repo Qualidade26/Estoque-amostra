@@ -412,6 +412,8 @@ const CHAVES = [   // edit: true = pode escolher "só ver" ou "ver e editar" · 
   { k:'estoque', nome:'Estoque', edit:true, dica:'Editar = adicionar item (transferência).' },
   { k:'segregado', nome:'Segregação · Produto Segregado', edit:true, dica:'Editar = segregar lotes, editar (com histórico) e retirar da segregação.' },
   { k:'descarte', nome:'Segregação · Descartes', edit:true, dica:'Editar = descartar lotes segregados (baixa do estoque).' },
+  { k:'formulario', nome:'Segregação · Formulário de descarte', edit:true, dica:'Editar = gerar e excluir formulários FO.LG.007.' },
+  { k:'basesdesc', nome:'Segregação · Base Perfuro e Base de Custo', edit:true, dica:'Editar = subir as planilhas e classificar SKUs.' },
   { k:'inv.inicio', nome:'Inventário · Acompanhamento', edit:false },
   { k:'inv.inventarios', nome:'Inventário · Abrir inventário', edit:false },
   { k:'inv.contagem', nome:'Inventário · Contagem', edit:'so', dica:'Lançar a contagem (não vê as quantidades do sistema).' },
@@ -421,8 +423,8 @@ const CHAVES = [   // edit: true = pode escolher "só ver" ou "ver e editar" · 
   { k:'ped.andamento', nome:'Pedidos · Andamento', edit:true, dica:'Editar = avançar as etapas e colar o rastreio.' },
   { k:'historico', nome:'Histórico', edit:false },
 ];
-const PAG_CHAVE = { home:'home', base:'base', estoque:'estoque', segregado:'segregado', descarte:'descarte', inicio:'inv.inicio', inventarios:'inv.inventarios', contagem:'inv.contagem', relatorio:'inv.relatorio', exportar:'inv.exportar', pedidos:'ped.pedidos', andamento:'ped.andamento', historico:'historico' };
-const ORDEM_PAGINAS = ['home','base','estoque','segregado','descarte','inicio','inventarios','contagem','relatorio','exportar','pedidos','andamento','historico','usuarios','log'];
+const PAG_CHAVE = { home:'home', base:'base', estoque:'estoque', segregado:'segregado', descarte:'descarte', formulario:'formulario', perfuro:'basesdesc', custo:'basesdesc', inicio:'inv.inicio', inventarios:'inv.inventarios', contagem:'inv.contagem', relatorio:'inv.relatorio', exportar:'inv.exportar', pedidos:'ped.pedidos', andamento:'ped.andamento', historico:'historico' };
+const ORDEM_PAGINAS = ['home','base','estoque','segregado','descarte','formulario','perfuro','custo','inicio','inventarios','contagem','relatorio','exportar','pedidos','andamento','historico','usuarios','log'];
 const ehContador = () => S.perfil?.perfil === 'contador';
 const veGestao = () => !!S.perfil && !ehContador();   // admin, visualizador e personalizado carregam os dados de gestão (o banco decide o que cada um pode ler)
 const pode = (k, n = 'ver') => n === 'ver' ? !!S.perm[k] : S.perm[k] === 'editar';
@@ -713,6 +715,9 @@ const PAGINAS = {
   estoque:    { ico:'📦', nome:'Estoque',    titulo:'Estoque',     sub:'Posição de estoque vinda da Base de dados' },
   segregado:  { ico:'🚫', nome:'Produto Segregado', titulo:'Produto Segregado', sub:'Lotes separados do estoque: usado para teste, avaria, desvio de qualidade e vencidos' },
   descarte:   { ico:'🗑️', nome:'Descartes', titulo:'Descartes', sub:'Baixas de estoque por descarte dos lotes segregados' },
+  formulario: { ico:'📄', nome:'Formulário de descarte', titulo:'Formulário de descarte', sub:'FO.LG.007 · Solicitação para destinação de materiais' },
+  perfuro:    { ico:'💉', nome:'Base Perfuro', titulo:'Base Perfuro', sub:'Classificação dos produtos: perfurocortante ou não' },
+  custo:      { ico:'💲', nome:'Base de Custo', titulo:'Base de Custo', sub:'Custo unitário por SKU (relatório MATA225)' },
   inicio:     { ico:'📈', nome:'Acompanhamento', titulo:'Início', sub:'Acompanhamento do inventário' },
   inventarios:{ ico:'🗂️', nome:'Abrir inventário', titulo:'Abrir inventário', sub:'Abrir o inventário a partir da base e acompanhar os itens' },
   contagem:   { ico:'🔢', nome:'Contagem',   titulo:'Contagem',    sub:'Lançamento da contagem' },
@@ -725,7 +730,7 @@ const PAGINAS = {
   usuarios:   { ico:'👥', nome:'Usuários',   titulo:'Usuários',    sub:'Cadastro de quem acessa o inventário' },
 };
 /* abas com sub-abas */
-const GRUPOS = { segregacao:{ ico:'🚫', nome:'Segregação', subs:['segregado','descarte'] },
+const GRUPOS = { segregacao:{ ico:'🚫', nome:'Segregação', subs:['segregado','descarte','formulario','perfuro','custo'] },
   inventario:{ ico:'📋', nome:'Inventário', subs:['inicio','inventarios','contagem','relatorio','exportar'] },
   pedidos:{ ico:'🧾', nome:'Pedidos', subs:['pedidos','andamento'] } };
 const subsDe = g => GRUPOS[g].subs.filter(p => pode(PAG_CHAVE[p]));
@@ -765,7 +770,7 @@ function desenhar() {
   $('topTitulo').textContent = g ? `${GRUPOS[g].nome} · ${subNome(S.pagina)}` : pg.titulo;
   const sub = ehContador() && S.pagina === 'inicio' ? 'Andamento da contagem' : pg.sub;
   $('topSub').textContent = inv && g === 'inventario' ? `${sub} · ${inv.nome}` : sub;
-  ({ home:pHome, inicio:pInicio, base:pBase, estoque:pEstoque, segregado:pSegregado, descarte:pDescarte, inventarios:pInventarios, contagem:pContagem, relatorio:pRelatorio, exportar:pExportar,
+  ({ home:pHome, inicio:pInicio, base:pBase, estoque:pEstoque, segregado:pSegregado, descarte:pDescarte, formulario:pFormulario, perfuro:pPerfuro, custo:pCusto, inventarios:pInventarios, contagem:pContagem, relatorio:pRelatorio, exportar:pExportar,
      pedidos:pPedidos, andamento:pAndamento, historico:pHistorico, usuarios:pUsuarios, log:pLog })[S.pagina]();
 }
 function atualizarDados() {
@@ -774,7 +779,7 @@ function atualizarDados() {
   else if (S.pagina === 'relatorio') tabelaRel();
   else if (S.pagina === 'inventarios') tabelaItens();
   else if (S.pagina === 'andamento') recarregarAndamento();
-  else if (['usuarios','base','home','estoque','segregado','descarte','pedidos','historico','log'].includes(S.pagina)) return;
+  else if (['usuarios','base','home','estoque','segregado','descarte','formulario','perfuro','custo','pedidos','historico','log'].includes(S.pagina)) return;
   else desenhar();
 }
 function fecharMenuCel() { $('sidebar').classList.remove('aberta'); $('backdrop').classList.remove('on'); }
@@ -1490,6 +1495,513 @@ function exportarDescartes() {
   ws['!cols'] = [15,11,40,14,11,11,11,20,22,45,18].map(w => ({ wch:w })); ws['!views'] = [{ state:'frozen', ySplit:1 }];
   XLSX.utils.book_append_sheet(wb, ws, 'Descartes');
   XLSX.writeFile(wb, `Descartes_${hojeStr()}.xlsx`);
+}
+
+/* =====================================================================
+   FORMULÁRIO DE DESCARTE (FO.LG.007) · BASE PERFURO · BASE DE CUSTO
+   ===================================================================== */
+const LOGO_FO = 'data:image/png;base64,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';
+const MOTIVOS_FO = [['descarte','Descarte'],['doacao','Doação'],['uso','Uso Interno'],['treinamento','Treinamento'],['abastecimento','Abastecimento'],['avaria','Avaria'],['outros','Outros']];
+const GRUPO_FO = { perfuro:'Perfurocortante', nao:'Não perfurocortante', todos:'Perfuro e não perfuro' };
+const AUT_PADRAO = [['Controladoria','Miguel Souza Dias Pinto'],['Qualidade','Emanuel Vetorazzo Faloci'],['Logística','Roberta Ferreira da Costa']];
+const fmtR = v => vazio(v) ? '' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmtR4 = v => vazio(v) ? '' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:4 });
+const semPrefixo = c => norm(c).replace(/^(AM|UN)(?=\w)/, '');
+const podeBases = () => pode('basesdesc', 'editar'), podeForm = () => pode('formulario', 'editar');
+
+async function carregarBasesDescarte() {
+  try {
+    const [perf, custo] = await Promise.all([buscarTabela('inv_perfuro', 'codigo'), buscarTabela('inv_custo', 'codigo')]);
+    S.perf = perf; S.custo = custo; S.basesErro = null;
+  } catch (e) { S.perf = []; S.custo = []; S.basesErro = erroMsg(e); }
+  S.perfMap = new Map(S.perf.map(p => [norm(p.codigo), p.perfuro]));
+  S.custoMap = new Map(S.custo.map(c => [norm(c.codigo), Number(c.custo)]));
+}
+/* classificação: true = perfuro · false = não perfuro · null = sem classificação */
+function perfuroDe(cod) {
+  const m = S.perfMap; if (!m) return null;
+  if (m.has(norm(cod))) return m.get(norm(cod));
+  return m.has(semPrefixo(cod)) ? m.get(semPrefixo(cod)) : null;
+}
+function custoDe(cod) {
+  const m = S.custoMap; if (!m) return null;
+  if (m.has(norm(cod))) return m.get(norm(cod));
+  return m.has(semPrefixo(cod)) ? m.get(semPrefixo(cod)) : null;
+}
+const tagPerf = p => p === true ? '<span class="tag t-neg">Perfuro</span>' : p === false ? '<span class="tag t-ok">Não perfuro</span>' : '<span class="tag t-rec">Sem classificação</span>';
+function avisoBasesErro() {
+  return `<div class="page"><div class="aviso">O formulário de descarte ainda não está instalado no banco. Rode no Supabase o arquivo <b>atualizacao_sql_formulario.sql</b>.
+    <div class="peq" style="margin-top:4px">${esc(S.basesErro || S.foErro || '')}</div></div></div>`;
+}
+
+/* ---------- leitura genérica das planilhas das bases ---------- */
+function acharCabecalho(linhas, mapa, obrig) {
+  for (let r = 0; r < Math.min(60, linhas.length); r++) {
+    const cab = (linhas[r] || []).map(norm), col = {};
+    for (const [campo, nomes] of Object.entries(mapa)) for (const n of nomes) { const i = cab.indexOf(n); if (i >= 0) { col[campo] = i; break; } }
+    if (obrig.every(c => col[c] !== undefined)) {
+      let ref = '';
+      for (let k = 0; k < r; k++) { const t = (linhas[k] || []).filter(Boolean).join(' '); const d = t.match(/Dt\.?\s*Ref\.?:?\s*(\d{2}\/\d{2}\/\d{4})/i); if (d) ref = d[1]; }
+      return { linha:r, col, cab, ref };
+    }
+  }
+  return null;
+}
+async function lerBaseArquivos(files, mapa, obrig, montar) {
+  const out = { regs:[], ref:'', nomes:[] };
+  for (const f of files) {
+    try {
+      let achou = false;
+      for (const t of await lerTabelasArquivo(f)) {
+        const cab = acharCabecalho(t.linhas, mapa, obrig); if (!cab) continue;
+        achou = true; if (cab.ref) out.ref = cab.ref;
+        for (let r = cab.linha + 1; r < t.linhas.length; r++) {
+          const L = t.linhas[r] || [], g = k => cab.col[k] === undefined ? null : L[cab.col[k]];
+          const cod = String(g('codigo') ?? '').trim(); if (!cod || norm(cod) === cab.cab[cab.col.codigo]) continue;
+          const reg = montar(g, cod); if (reg) out.regs.push(reg);
+        }
+      }
+      if (achou) out.nomes.push(f.name); else toast(`Não encontrei as colunas necessárias em “${f.name}”.`, 'erro');
+    } catch (e) { toast(`Erro ao ler “${f.name}”: ${erroMsg(e)}`, 'erro'); }
+  }
+  return out;
+}
+function modalColarBase(titulo, aoUsar) {
+  abrirModal(`<h3>${titulo}</h3>
+    <div class="peq" style="margin-bottom:8px">No Excel, selecione a planilha <b>com a linha do cabeçalho</b>, copie (Ctrl+C) e cole aqui (Ctrl+V).</div>
+    <textarea id="txtBase" style="width:100%;height:240px;font-family:monospace;font-size:12px;padding:10px;border:1px solid var(--line);border-radius:8px" autofocus></textarea>
+    <div class="modal-acoes"><button class="btn secondary" onclick="fecharModal()">Cancelar</button><button class="btn" id="txtBaseOk">Usar estes dados</button></div>`, true);
+  $('txtBaseOk').onclick = () => { const f = new File([$('txtBase').value], 'colado.txt', { type:'text/plain' }); fecharModal(); aoUsar([f]); };
+}
+
+/* =====================================================================
+   BASE PERFURO
+   ===================================================================== */
+const MAPA_PERF = {
+  codigo:['CODIGO PRODUTO','COD. PRODUTO','COD PRODUTO','CODIGO','PRODUTO','SKU'],
+  perfuro:['PERFURO','PERFUROCORTANTE','PERFURO CORTANTE','PERFURO-CORTANTE','CLASSIFICACAO'],
+  descricao:['DESCRICAO PRODUTO','DESCRICAO','DESC. PRODUTO'], fabricante:['FABRICANTE'], marca:['MARCA'] };
+function simNao(v) {
+  const t = norm(v);
+  if (['SIM','S','X','PERFURO','PERFUROCORTANTE','TRUE','1','VERDADEIRO'].includes(t)) return true;
+  if (['NAO','N','FALSE','0','FALSO','NAO PERFURO','NAO PERFUROCORTANTE'].includes(t)) return false;
+  return null;
+}
+function skusSemClassificacao() {
+  const vistos = new Map();
+  (S.estq || []).filter(x => Number(x.saldo) > 0).forEach(x => { if (perfuroDe(x.codigo) === null && !vistos.has(norm(x.codigo))) vistos.set(norm(x.codigo), x); });
+  (S.seg || []).filter(s => s.status === 'segregado').forEach(s => { if (perfuroDe(s.codigo) === null && !vistos.has(norm(s.codigo))) vistos.set(norm(s.codigo), s); });
+  return [...vistos.values()].sort((a, z) => String(a.codigo).localeCompare(String(z.codigo)));
+}
+async function pPerfuro() {
+  $('view').innerHTML = '<div class="page"><div class="card vazio">Carregando a base...</div></div>';
+  try { await carregarEstoque(); } catch {}
+  await carregarBasesDescarte();
+  if (S.pagina !== 'perfuro') return;
+  if (S.basesErro) { $('view').innerHTML = avisoBasesErro(); return; }
+  S.pf ??= { busca:'', filtro:'todos' };
+  const sim = S.perf.filter(p => p.perfuro).length, sem = skusSemClassificacao(), ult = S.perf.reduce((a, p) => p.atualizado_em > a ? p.atualizado_em : a, '');
+  $('view').innerHTML = `<div class="page">
+    ${podeBases() ? `<div class="card segEd"><h3>Subir base de classificação</h3>
+      <div class="peq" style="line-height:1.6">Planilha com as colunas <b>Código Produto</b> e <b>Perfuro</b> (Sim/Não). Descrição, Fabricante e Marca entram se existirem.
+        Os códigos podem vir sem o prefixo do armazém (ex.: <b>10032</b> vale para <b>AM10032</b>). Subir de novo substitui a base; as classificações feitas à mão aqui no sistema são mantidas.</div>
+      <div class="linha" style="margin-top:12px"><label class="btn">📂 Escolher arquivo<input type="file" id="fPerf" accept=".xlsx,.xls,.xml,.csv,.txt" hidden></label>
+        <button class="btn secondary" id="btnColarPerf">📋 Colar do Excel</button></div>
+      <div id="impPerf"></div></div>` : ''}
+    <div class="grid g-kpi">
+      <div class="kpi"><div class="rot">Produtos na base</div><div class="val">${S.perf.length}</div><div class="det">${ult ? 'atualizada ' + fmtDH(ult) : 'nenhuma base carregada'}</div></div>
+      <div class="kpi err"><div class="rot">Perfuro</div><div class="val">${sim}</div></div>
+      <div class="kpi ok"><div class="rot">Não perfuro</div><div class="val">${S.perf.length - sim}</div></div>
+      <div class="kpi ${sem.length ? 'warn' : 'ok'}"><div class="rot">Sem classificação</div><div class="val">${sem.length}</div><div class="det">SKUs do estoque / segregados</div></div>
+    </div>
+    ${sem.length ? `<div class="card"><h3>SKUs sem classificação (${sem.length})</h3>
+      <div class="peq" style="margin-bottom:8px">Estes SKUs têm saldo ou estão segregados, mas não estão na base. ${podeBases() ? 'Classifique aqui:' : ''}</div>
+      <div class="tabela" style="max-height:320px"><table><thead><tr><th>SKU</th><th>Descrição</th><th></th></tr></thead><tbody>
+      ${sem.map(x => `<tr><td><b>${esc(x.codigo)}</b></td><td>${esc(x.descricao || descDe(x.codigo))}</td><td style="white-space:nowrap">${podeBases() ? `
+        <button class="btn small perigo segEd" onclick="classificar('${esc(x.codigo)}', true)">Perfuro</button>
+        <button class="btn small verde segEd" onclick="classificar('${esc(x.codigo)}', false)">Não perfuro</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></div></div>` : ''}
+    <div class="card"><h3>Base de classificação</h3>
+      <input class="busca" id="bPerf" placeholder="Buscar código, descrição, fabricante ou marca" value="${esc(S.pf.busca)}">
+      <div class="chips" id="chipsPerf"></div><div id="tabPerf"></div></div>
+  </div>`;
+  if ($('fPerf')) { $('fPerf').onchange = e => lerPerfuro(e.target.files); $('btnColarPerf').onclick = () => modalColarBase('Colar base Perfuro', lerPerfuro); }
+  $('bPerf').oninput = e => { S.pf.busca = e.target.value; tabelaPerfuro(); };
+  tabelaPerfuro();
+}
+function tabelaPerfuro() {
+  const el = $('tabPerf'); if (!el) return;
+  const b = norm(S.pf.busca), f = S.pf.filtro;
+  const lista = (S.perf || []).filter(p => (f === 'todos' || (f === 'sim') === !!p.perfuro) && (!b || norm(`${p.codigo} ${p.descricao} ${p.fabricante} ${p.marca}`).includes(b)));
+  $('chipsPerf').innerHTML = [['todos','Todos'],['sim','Perfuro'],['nao','Não perfuro']].map(([k, n]) => `<button class="chip ${f === k ? 'ativo' : ''}" data-f="${k}">${n}</button>`).join('');
+  $('chipsPerf').querySelectorAll('[data-f]').forEach(c => c.onclick = () => { S.pf.filtro = c.dataset.f; tabelaPerfuro(); });
+  const vis = lista.slice(0, 300);
+  el.innerHTML = !lista.length ? '<div class="vazio">Nada encontrado.</div>' : `<div class="tabela"><table><thead><tr><th>Código</th><th>Descrição</th><th>Fabricante</th><th>Marca</th><th>Classificação</th><th></th></tr></thead><tbody>
+    ${vis.map(p => `<tr><td><b>${esc(p.codigo)}</b></td><td>${esc(p.descricao)}</td><td>${esc(p.fabricante)}</td><td>${esc(p.marca)}</td>
+      <td>${tagPerf(!!p.perfuro)}${p.manual ? '<span class="quem">classificado no sistema</span>' : ''}</td>
+      <td>${podeBases() ? `<button class="btn secondary small segEd" title="Trocar a classificação" onclick="classificar('${esc(p.codigo)}', ${!p.perfuro})">⇄</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>${lista.length > 300 ? `<div class="peq" style="margin-top:4px">Mostrando 300 de ${lista.length}. Use a busca.</div>` : ''}`;
+}
+async function classificar(cod, perf) {
+  const k = S.perfMap.has(norm(cod)) ? norm(cod) : semPrefixo(cod);
+  const atual = S.perf.find(p => norm(p.codigo) === k);
+  const reg = { codigo:k, descricao:atual?.descricao || descDe(cod) || (S.estq || []).find(x => norm(x.codigo) === norm(cod))?.descricao || null,
+    perfuro:perf, fabricante:atual?.fabricante || null, marca:atual?.marca || null, manual:true, atualizado_em:new Date().toISOString(), atualizado_por:S.perfil.nome };
+  const { error } = await sb.from('inv_perfuro').upsert(reg, { onConflict:'codigo' });
+  if (error) return toast(erroMsg(error), 'erro');
+  S.logRef = cod; toast(`${cod} classificado como ${perf ? 'Perfuro' : 'Não perfuro'}.`, 'ok');
+  await carregarBasesDescarte();
+  if (S.pagina === 'perfuro') pPerfuro();
+  else if (S.pagina === 'formulario' && S.nf) { if (S.nf.grupo && perf === (S.nf.grupo === 'perfuro')) (S.seg || []).filter(z => z.status === 'segregado' && norm(z.codigo) === norm(cod)).forEach(z => S.nf.sel.add(z.id)); desenharNovoForm(); }
+}
+async function lerPerfuro(files) {
+  const r = await lerBaseArquivos(files, MAPA_PERF, ['codigo','perfuro'], (g, cod) => {
+    const p = simNao(g('perfuro')); if (p === null) return null;
+    return { codigo:norm(cod), descricao:String(g('descricao') ?? '').trim() || null, perfuro:p,
+      fabricante:String(g('fabricante') ?? '').trim() || null, marca:String(g('marca') ?? '').trim() || null };
+  });
+  if (!r.regs.length) return;
+  const mapa = new Map(); r.regs.forEach(x => mapa.set(x.codigo, x));
+  const regs = [...mapa.values()], sim = regs.filter(x => x.perfuro).length;
+  const est = new Set((S.estq || []).filter(x => Number(x.saldo) > 0).map(x => norm(x.codigo)));
+  const cobre = [...est].filter(c => mapa.has(c) || mapa.has(c.replace(/^(AM|UN)(?=\w)/, ''))).length;
+  $('impPerf').innerHTML = `<div class="aviso azul" style="margin-top:12px"><b>${regs.length}</b> produtos lidos (${esc(r.nomes.join(', '))}) · <b>${sim}</b> perfuro · <b>${regs.length - sim}</b> não perfuro ·
+    cobre <b>${cobre}</b> de ${est.size} SKUs com saldo no estoque.</div>
+    <div class="linha" style="justify-content:flex-end"><button class="btn verde" id="btnSalvarPerf">💾 Salvar base Perfuro (${regs.length})</button></div>`;
+  $('btnSalvarPerf').onclick = async () => {
+    if (S.perf.length && !await confirmar(`Substituir a base de classificação atual (${S.perf.length} produtos) por esta (${regs.length})?<br><br>As classificações feitas à mão no sistema para códigos que não estão na planilha são mantidas.`, 'Substituir')) return;
+    try {
+      let x = await sb.from('inv_perfuro').delete().eq('manual', false); if (x.error) throw x.error;
+      const agora = new Date().toISOString(), lote = regs.map(z => ({ ...z, manual:false, origem:r.nomes.join(', ').slice(0, 200), atualizado_em:agora, atualizado_por:S.perfil.nome }));
+      for (let i = 0; i < lote.length; i += 500) { x = await sb.from('inv_perfuro').upsert(lote.slice(i, i + 500), { onConflict:'codigo' }); if (x.error) throw x.error; }
+      toast(`Base Perfuro salva: ${regs.length} produtos.`, 'ok'); pPerfuro();
+    } catch (e) { toast(erroMsg(e), 'erro'); }
+  };
+}
+
+/* =====================================================================
+   BASE DE CUSTO
+   ===================================================================== */
+const MAPA_CUSTO = {
+  codigo:['PRODUTO','CODIGO PRODUTO','COD. PRODUTO','CODIGO','SKU'],
+  custo:['C UNITARIO','CUSTO UNITARIO','C. UNITARIO','CUSTO UNIT.','CUSTO MEDIO','CUSTO','C UNIT.FIFO1'],
+  descricao:['DESCRICAO','DESCRICAO PRODUTO'], armazem:['ARMAZEM','ARMZ.','ARMZ'] };
+async function pCusto() {
+  $('view').innerHTML = '<div class="page"><div class="card vazio">Carregando a base...</div></div>';
+  try { await carregarEstoque(); } catch {}
+  await carregarBasesDescarte();
+  if (S.pagina !== 'custo') return;
+  if (S.basesErro) { $('view').innerHTML = avisoBasesErro(); return; }
+  S.cs ??= { busca:'' };
+  const est = (S.estq || []).filter(x => Number(x.saldo) > 0), skus = [...new Set(est.map(x => norm(x.codigo)))];
+  const semCusto = skus.filter(c => custoDe(c) === null), zero = S.custo.filter(c => !(Number(c.custo) > 0)).length;
+  const valor = est.reduce((a, x) => a + Number(x.saldo) * (custoDe(x.codigo) || 0), 0), info = S.custo[0];
+  $('view').innerHTML = `<div class="page">
+    ${podeBases() ? `<div class="card segEd"><h3>Subir base de custo</h3>
+      <div class="peq" style="line-height:1.6">Relatório de saldos em estoque do sistema (<b>MATA225</b>, .xml) ou planilha com <b>Produto</b> e <b>C Unitario</b> (custo unitário).
+        Se o relatório tiver a coluna Armazém, entra só o <b>armazém 11</b>. Subir de novo substitui a base.</div>
+      <div class="linha" style="margin-top:12px"><label class="btn">📂 Escolher arquivo<input type="file" id="fCusto" accept=".xml,.xlsx,.xls,.csv,.txt" hidden></label>
+        <button class="btn secondary" id="btnColarCusto">📋 Colar do Excel</button></div>
+      <div id="impCusto"></div></div>` : ''}
+    <div class="grid g-kpi">
+      <div class="kpi"><div class="rot">SKUs com custo</div><div class="val">${S.custo.length}</div><div class="det">${info ? `${esc(info.origem || '')} · ${fmtDH(info.carregado_em)}` : 'nenhuma base carregada'}</div></div>
+      <div class="kpi ${zero ? 'warn' : 'ok'}"><div class="rot">Custo zero</div><div class="val">${zero}</div></div>
+      <div class="kpi ${semCusto.length ? 'warn' : 'ok'}"><div class="rot">Estoque sem custo</div><div class="val">${semCusto.length}</div><div class="det">de ${skus.length} SKUs com saldo</div></div>
+      <div class="kpi pos"><div class="rot">Valor do estoque</div><div class="val" style="font-size:22px">${fmtR(valor)}</div><div class="det">saldo × custo unitário</div></div>
+    </div>
+    <div class="card"><h3>Base de custo</h3>
+      <input class="busca" id="bCusto" placeholder="Buscar SKU ou descrição" value="${esc(S.cs.busca)}"><div id="tabCusto" style="margin-top:10px"></div></div>
+  </div>`;
+  if ($('fCusto')) { $('fCusto').onchange = e => lerCusto(e.target.files); $('btnColarCusto').onclick = () => modalColarBase('Colar base de custo', lerCusto); }
+  $('bCusto').oninput = e => { S.cs.busca = e.target.value; tabelaCusto(); };
+  tabelaCusto();
+}
+function tabelaCusto() {
+  const el = $('tabCusto'); if (!el) return;
+  const b = norm(S.cs.busca), saldo = new Map();
+  (S.estq || []).forEach(x => saldo.set(norm(x.codigo), (saldo.get(norm(x.codigo)) || 0) + Number(x.saldo || 0)));
+  const lista = (S.custo || []).filter(c => !b || norm(`${c.codigo} ${c.descricao}`).includes(b)), vis = lista.slice(0, 300);
+  el.innerHTML = !lista.length ? '<div class="vazio">Nada encontrado.</div>' : `<div class="tabela"><table><thead><tr><th>SKU</th><th>Descrição</th><th class="n">Custo unitário</th><th class="n">Saldo no estoque</th><th class="n">Valor</th><th>Classificação</th></tr></thead><tbody>
+    ${vis.map(c => { const s = saldo.get(norm(c.codigo)) || 0; return `<tr><td><b>${esc(c.codigo)}</b></td><td>${esc(c.descricao)}</td>
+      <td class="n">${Number(c.custo) > 0 ? fmtR4(c.custo) : '<span class="tag t-rec">R$ 0,00</span>'}</td><td class="n">${s ? fmtN(s) : ''}</td><td class="n">${s ? fmtR(s * Number(c.custo || 0)) : ''}</td><td>${tagPerf(perfuroDe(c.codigo))}</td></tr>`; }).join('')}
+  </tbody></table></div>${lista.length > 300 ? `<div class="peq" style="margin-top:4px">Mostrando 300 de ${lista.length}. Use a busca.</div>` : ''}`;
+}
+async function lerCusto(files) {
+  const r = await lerBaseArquivos(files, MAPA_CUSTO, ['codigo','custo'], (g, cod) => ({ codigo:cod.toUpperCase(), descricao:String(g('descricao') ?? '').trim() || null,
+    custo:numero(g('custo')), armazem:String(g('armazem') ?? '').trim().replace(/^0+(?=\d\d)/, '') || null }));
+  if (!r.regs.length) return;
+  let regs = r.regs; const tem11 = regs.some(x => x.armazem === '11');
+  if (tem11) regs = regs.filter(x => x.armazem === '11');
+  const mapa = new Map(); regs.forEach(x => mapa.set(x.codigo, x)); regs = [...mapa.values()];
+  const zero = regs.filter(x => !(x.custo > 0)).length;
+  $('impCusto').innerHTML = `<div class="aviso azul" style="margin-top:12px"><b>${regs.length}</b> SKUs lidos (${esc(r.nomes.join(', '))})${r.ref ? ` · relatório de <b>${esc(r.ref)}</b>` : ''}${tem11 ? ' · só armazém 11' : ''}${zero ? ` · <b>${zero}</b> com custo zero` : ''}.</div>
+    <div class="linha" style="justify-content:flex-end"><button class="btn verde" id="btnSalvarCusto">💾 Salvar base de custo (${regs.length})</button></div>`;
+  $('btnSalvarCusto').onclick = async () => {
+    if (S.custo.length && !await confirmar(`Substituir a base de custo atual (${S.custo.length} SKUs) por esta (${regs.length})?`, 'Substituir')) return;
+    try {
+      let x = await sb.from('inv_custo').delete().neq('codigo', ''); if (x.error) throw x.error;
+      const agora = new Date().toISOString(), origem = (r.nomes.join(', ') + (r.ref ? ` (ref. ${r.ref})` : '')).slice(0, 200);
+      const lote = regs.map(z => ({ ...z, origem, carregado_em:agora, carregado_por:S.perfil.nome }));
+      for (let i = 0; i < lote.length; i += 500) { x = await sb.from('inv_custo').insert(lote.slice(i, i + 500)); if (x.error) throw x.error; }
+      toast(`Base de custo salva: ${regs.length} SKUs.`, 'ok'); pCusto();
+    } catch (e) { toast(erroMsg(e), 'erro'); }
+  };
+}
+
+/* =====================================================================
+   FORMULÁRIO DE SOLICITAÇÃO PARA DESTINAÇÃO DE MATERIAIS (FO.LG.007)
+   ===================================================================== */
+async function carregarFormularios() {
+  try { S.forms = await buscarTabela('inv_formularios'); S.foErro = null; } catch (e) { S.forms = []; S.foErro = erroMsg(e); }
+}
+async function pFormulario() {
+  $('view').innerHTML = '<div class="page"><div class="card vazio">Carregando...</div></div>';
+  try { await carregarEstoque(); } catch {}
+  await Promise.all([carregarBasesDescarte(), carregarFormularios()]);
+  if (S.pagina !== 'formulario') return;
+  if (S.basesErro || S.foErro) { $('view').innerHTML = avisoBasesErro(); return; }
+  const forms = [...S.forms].sort((a, z) => z.id - a.id);
+  $('view').innerHTML = `<div class="page">
+    <div class="linha entre" style="margin-bottom:14px"><div class="peq" style="max-width:760px;line-height:1.6">Monte o <b>FO.LG.007 – Formulário de Solicitação para Destinação de Materiais</b> com os lotes segregados,
+      escolhendo se é de <b>perfurocortante</b> ou <b>não perfurocortante</b>: os lotes segregados daquela classificação entram sozinhos. O custo vem da <b>Base de Custo</b>. Depois de assinado, use <b>Dar baixa</b> para descartar os itens do formulário.</div>
+      ${podeForm() ? '<button class="btn segEd" id="btnNovoForm">+ Novo formulário</button>' : ''}</div>
+    <div id="novoForm"></div>
+    <div class="card"><h3>Formulários emitidos</h3>
+      ${!forms.length ? '<div class="vazio">Nenhum formulário ainda.</div>' : `<div class="tabela"><table><thead><tr><th>Número</th><th>Data</th><th>Classificação</th><th>Motivo</th><th class="n">Itens</th><th class="n">Qtd.</th><th class="n">Custo total</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${forms.map(f => { const it = f.itens || []; return `<tr><td><b>${esc(f.numero || '#' + f.id)}</b><span class="quem">${esc(f.criado_por || '')}</span></td><td>${fmtData(f.data_solicitacao)}</td>
+        <td>${f.grupo === 'perfuro' ? tagPerf(true) : f.grupo === 'nao' ? tagPerf(false) : esc(GRUPO_FO[f.grupo] || '')}</td><td>${esc((MOTIVOS_FO.find(m => m[0] === f.motivo) || [,''])[1])}</td>
+        <td class="n">${it.length}</td><td class="n">${fmtN(it.reduce((a, x) => a + Number(x.quantidade || 0), 0))}</td><td class="n"><b>${fmtR(f.custo_total)}</b></td>
+        <td>${f.status === 'baixado' ? `<span class="tag t-neg">Baixado</span><span class="quem">${fmtDH(f.baixado_em)}</span>` : '<span class="tag t-pos">Emitido</span>'}</td>
+        <td style="white-space:nowrap"><button class="btn secondary small" onclick="verFormulario(${f.id})">👁 Abrir</button>
+          <button class="btn secondary small" onclick="baixarFormulario(${f.id})">📥 Excel</button></td></tr>`; }).join('')}
+      </tbody></table></div>`}
+    </div></div>`;
+  if ($('btnNovoForm')) $('btnNovoForm').onclick = () => { S.nf = novoFormEstado(); desenharNovoForm(); $('novoForm').scrollIntoView({ behavior:'smooth' }); };
+}
+function novoFormEstado() {
+  const ult = [...(S.forms || [])].sort((a, z) => z.id - a.id)[0];
+  const hoje = hojeStr();
+  return { grupo:null, sel:new Set(),
+    motivo:'descarte', solicitante:ult?.solicitante || S.perfil.nome, data_solicitacao:hoje, responsavel_baixa:ult?.responsavel_baixa || S.perfil.nome, data_baixa:hoje,
+    armazem_origem:'11', destino:'Descarte', observacoes:'',
+    autorizadores:(ult?.autorizadores && ult.autorizadores.length ? ult.autorizadores : AUT_PADRAO.map(([d, g]) => ({ departamento:d, gestor:g }))) };
+}
+function itensFormCandidatos() {
+  return (S.seg || []).filter(s => s.status === 'segregado').map(s => {
+    const c = custoDe(s.codigo);
+    return { s, perf:perfuroDe(s.codigo), custo:c, total:c === null ? null : arred(Number(s.quantidade) * c) };
+  }).sort((a, z) => (a.perf === z.perf ? 0 : a.perf === true ? -1 : z.perf === true ? 1 : a.perf === false ? -1 : 1) || String(a.s.codigo).localeCompare(String(z.s.codigo)));
+}
+function desenharNovoForm() {
+  const el = $('novoForm'); if (!el || !S.nf) return;
+  const nf = S.nf, cand = itensFormCandidatos();
+  const doGrupo = x => nf.grupo === 'perfuro' ? x.perf === true : nf.grupo === 'nao' ? x.perf === false : false;
+  const doForm = cand.filter(doGrupo), sel = doForm.filter(x => nf.sel.has(x.s.id));
+  const soma = l => arred(l.reduce((a, x) => a + (x.total || 0), 0));
+  const semClass = cand.filter(x => x.perf === null), semCusto = sel.filter(x => !(x.custo > 0));
+  const qtd = l => l.reduce((a, x) => a + Number(x.s.quantidade || 0), 0);
+  el.innerHTML = `<div class="card" style="border:2px solid var(--blue-accent)">
+    <div class="linha entre"><h3 style="margin:0">Novo formulário · FO.LG.007</h3><button class="btn secondary small" onclick="S.nf=null;$('novoForm').innerHTML=''">✕ Fechar</button></div>
+    <div class="campo" style="margin-top:12px"><label>Este formulário é de</label>
+      <div class="seg" id="nfGrupo" style="max-width:520px">${[['perfuro','🔴 Perfurocortante'],['nao','🟢 Não perfurocortante']].map(([k, n]) =>
+        `<button type="button" data-g="${k}" class="${nf.grupo === k ? 'ativo' : ''}">${n} (${cand.filter(x => x.perf === (k === 'perfuro')).length})</button>`).join('')}</div></div>
+    ${!cand.length ? '<div class="aviso" style="margin-top:12px">Não há lotes segregados. Segregue os lotes em <b>Produto Segregado</b> primeiro.</div>'
+    : !nf.grupo ? '<div class="aviso azul" style="margin-top:12px">Escolha acima se o formulário é de <b>Perfurocortante</b> ou <b>Não perfurocortante</b>: o sistema puxa os lotes segregados dessa classificação.</div>' : `
+    <div class="grid g-kpi" style="margin-top:12px">
+      <div class="kpi"><div class="rot">No segregado (${nf.grupo === 'perfuro' ? 'perfuro' : 'não perfuro'})</div><div class="val">${doForm.length}</div><div class="det">${fmtN(qtd(doForm))} un. · ${fmtR(soma(doForm))}</div></div>
+      <div class="kpi pos"><div class="rot">No formulário</div><div class="val">${sel.length}</div><div class="det">${fmtN(qtd(sel))} un. · ${fmtR(soma(sel))}</div></div>
+      <div class="kpi ${doForm.length - sel.length ? 'warn' : 'ok'}"><div class="rot">Fora do formulário</div><div class="val">${doForm.length - sel.length}</div><div class="det">lotes desmarcados</div></div>
+      <div class="kpi ${semClass.length ? 'warn' : 'ok'}"><div class="rot">Sem classificação</div><div class="val">${semClass.length}</div><div class="det">não entram</div></div>
+    </div>
+    ${semCusto.length ? `<div class="aviso" style="margin-top:8px"><b>${semCusto.length}</b> item(ns) sem custo (ou custo zero) na Base de Custo: entram com R$ 0,00.</div>` : ''}
+    <div class="linha" style="margin:10px 0 6px;align-items:center"><button class="btn secondary small" id="nfTodos">☑ Marcar todos</button><button class="btn secondary small" id="nfNenhum">☐ Desmarcar todos</button></div>
+    <div class="tabela" style="max-height:380px"><table><thead><tr><th style="width:30px"></th><th>Código</th><th>Descrição</th><th>Lote</th><th>Validade</th><th class="n">Qtd. segregada</th><th class="n">Custo unit.</th><th class="n">Custo total</th><th>Motivo da segregação</th><th>Segregado em</th></tr></thead><tbody>
+      ${doForm.map(x => `<tr class="${nf.sel.has(x.s.id) ? '' : ''}" style="${nf.sel.has(x.s.id) ? '' : 'color:#98a2b3'}">
+        <td><input type="checkbox" class="nfCb" data-id="${x.s.id}" ${nf.sel.has(x.s.id) ? 'checked' : ''}></td>
+        <td><b>${esc(x.s.codigo)}</b></td><td>${esc(x.s.descricao)}</td><td>${esc(x.s.lote)}</td><td>${fmtData(x.s.validade)}</td><td class="n"><b>${fmtN(x.s.quantidade)}</b></td>
+        <td class="n">${x.custo > 0 ? fmtR4(x.custo) : '<span class="tag t-rec">sem custo</span>'}</td><td class="n">${fmtR(x.total || 0)}</td>
+        <td>${tagMotivo(x.s.motivo)}</td><td>${fmtDH(x.s.criado_em)}</td></tr>`).join('') || '<tr><td colspan="10" class="vazio">Nenhum lote segregado com esta classificação.</td></tr>'}
+      ${sel.length ? `<tr><td colspan="5"><b>Total do formulário</b></td><td class="n"><b>${fmtN(qtd(sel))}</b></td><td></td><td class="n"><b>${fmtR(soma(sel))}</b></td><td colspan="2"></td></tr>` : ''}
+    </tbody></table></div>
+    ${semClass.length ? `<details style="margin-top:10px"><summary class="peq" style="cursor:pointer"><b>${semClass.length}</b> lote(s) segregado(s) sem classificação — classificar agora</summary>
+      <div class="tabela" style="max-height:220px;margin-top:6px"><table><tbody>${semClass.map(x => `<tr><td><b>${esc(x.s.codigo)}</b></td><td>${esc(x.s.descricao)}</td><td>${esc(x.s.lote)}</td><td class="n">${fmtN(x.s.quantidade)}</td>
+        <td style="white-space:nowrap">${podeBases() ? `<button class="btn small perigo" onclick="classificar('${esc(x.s.codigo)}', true)">Perfuro</button> <button class="btn small verde" onclick="classificar('${esc(x.s.codigo)}', false)">Não perfuro</button>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`}
+    <h3 style="margin-top:16px">1.0 · Dados do solicitante</h3>
+    <div class="linha"><div class="campo"><label>Nome do responsável</label><input id="nfSol" value="${esc(nf.solicitante)}"></div>
+      <div class="campo" style="max-width:180px"><label>Data</label><input type="date" id="nfDataSol" value="${esc(nf.data_solicitacao)}"></div>
+      <div class="campo" style="max-width:220px"><label>Motivo da solicitação</label><select id="nfMot">${MOTIVOS_FO.map(([k, n]) => `<option value="${k}" ${nf.motivo === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <h3 style="margin-top:14px">2.0 · Dados da transferência</h3>
+    <div class="linha"><div class="campo"><label>Nome do responsável pela baixa</label><input id="nfResp" value="${esc(nf.responsavel_baixa)}"></div>
+      <div class="campo" style="max-width:180px"><label>Data</label><input type="date" id="nfDataBx" value="${esc(nf.data_baixa)}"></div>
+      <div class="campo" style="max-width:150px"><label>Armazém de origem</label><input id="nfArmz" value="${esc(nf.armazem_origem)}"></div>
+      <div class="campo" style="max-width:200px"><label>Destino</label><input id="nfDest" value="${esc(nf.destino)}"></div></div>
+    <div class="campo" style="margin-top:10px"><label>Observações gerais</label><textarea id="nfObs" placeholder="Ex.: coleta pela empresa X">${esc(nf.observacoes)}</textarea></div>
+    <h3 style="margin-top:14px">4.0 · Autorizadores</h3>
+    <div class="linha">${nf.autorizadores.map((a, i) => `<div class="campo"><label>${esc(a.departamento)} · gestor da área</label><input class="nfAut" data-i="${i}" value="${esc(a.gestor)}"></div>`).join('')}</div>
+    <div class="linha" style="justify-content:flex-end;margin-top:14px"><button class="btn verde grande" id="nfGerar" ${sel.length ? '' : 'disabled'}>📄 Gerar formulário${nf.grupo ? ' · ' + GRUPO_FO[nf.grupo] : ''}</button></div>
+  </div>`;
+  const guardar = () => { Object.assign(nf, { solicitante:$('nfSol').value, data_solicitacao:$('nfDataSol').value, motivo:$('nfMot').value, responsavel_baixa:$('nfResp').value,
+    data_baixa:$('nfDataBx').value, armazem_origem:$('nfArmz').value, destino:$('nfDest').value, observacoes:$('nfObs').value });
+    document.querySelectorAll('.nfAut').forEach(i => nf.autorizadores[Number(i.dataset.i)].gestor = i.value); };
+  el.querySelectorAll('input,select,textarea').forEach(i => { if (!i.classList.contains('nfCb')) i.addEventListener('change', guardar); });
+  $('nfGrupo').querySelectorAll('button').forEach(b => b.onclick = () => { guardar(); nf.grupo = b.dataset.g;
+    nf.sel = new Set(cand.filter(x => x.perf === (nf.grupo === 'perfuro')).map(x => x.s.id)); desenharNovoForm(); });
+  el.querySelectorAll('.nfCb').forEach(cb => cb.onchange = () => { guardar(); const id = Number(cb.dataset.id); cb.checked ? nf.sel.add(id) : nf.sel.delete(id); desenharNovoForm(); });
+  if ($('nfTodos')) { $('nfTodos').onclick = () => { guardar(); doForm.forEach(x => nf.sel.add(x.s.id)); desenharNovoForm(); };
+    $('nfNenhum').onclick = () => { guardar(); nf.sel.clear(); desenharNovoForm(); }; }
+  $('nfGerar').onclick = () => { guardar(); gerarFormularios(sel); };
+}
+async function gerarFormularios(sel) {
+  const nf = S.nf;
+  if (!nf.solicitante.trim() || !nf.responsavel_baixa.trim()) return toast('Preencha os nomes dos responsáveis.', 'erro');
+  if (!nf.grupo) return toast('Escolha se o formulário é de Perfurocortante ou Não perfurocortante.', 'erro');
+  const grupos = [[nf.grupo, sel]];
+  const ids = [];
+  try {
+    for (const [g, lista] of grupos) {
+      const itens = lista.map(x => ({ segregado_id:x.s.id, codigo:x.s.codigo, descricao:x.s.descricao, lote:x.s.lote, validade:x.s.validade,
+        quantidade:Number(x.s.quantidade), custo_unit:x.custo || 0, custo_total:x.total || 0, perfuro:x.perf, motivo_seg:x.s.motivo }));
+      const reg = { grupo:g, motivo:nf.motivo, solicitante:nf.solicitante.trim(), data_solicitacao:nf.data_solicitacao || null, responsavel_baixa:nf.responsavel_baixa.trim(),
+        data_baixa:nf.data_baixa || null, armazem_origem:nf.armazem_origem, destino:nf.destino, observacoes:nf.observacoes.trim() || null, itens,
+        custo_total:arred(itens.reduce((a, x) => a + x.custo_total, 0)), autorizadores:nf.autorizadores, status:'emitido', criado_por:S.perfil.nome };
+      const r = await sb.from('inv_formularios').insert(reg).select().single(); if (r.error) throw r.error;
+      const numero = `FO.LG.007-${new Date().getFullYear()}-${String(r.data.id).padStart(4, '0')}`;
+      const u = await sb.from('inv_formularios').update({ numero }).eq('id', r.data.id); if (u.error) throw u.error;
+      ids.push(r.data.id); S.ultNumero = `${numero} (${GRUPO_FO[g]}): ${itens.length} item(ns), ${fmtR(reg.custo_total)}`;
+    }
+  } catch (e) { return toast(erroMsg(e), 'erro'); }
+  S.nf = null; S.logRef = S.ultNumero.split(' ')[0]; toast(`Formulário ${S.ultNumero} gerado.`, 'ok');
+  await pFormulario(); if (ids.length === 1) verFormulario(ids[0]);
+}
+function linhaMotivos(sel) { return 'Motivo da Solicitação:     ' + MOTIVOS_FO.map(([k, n]) => `[ ${k === sel ? 'x' : '  '} ] ${n}`).join('    '); }
+function verFormulario(id) {
+  const f = S.forms.find(x => x.id === id); if (!f) return;
+  const it = f.itens || [], aut = f.autorizadores || [];
+  const cel = 'border:1px solid #9aa5b4;padding:6px 8px', th = cel + ';background:#dce6f1;font-weight:700;text-align:center';
+  abrirModal(`<div class="linha entre" style="margin-bottom:10px"><h3 style="margin:0">${esc(f.numero || '')}</h3>
+      <span>${f.status === 'baixado' ? `<span class="tag t-neg">Baixado em ${fmtDH(f.baixado_em)} · ${esc(f.baixado_por || '')}</span>` : '<span class="tag t-pos">Emitido</span>'}</span></div>
+    <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px">
+      <tr><td style="${cel};width:120px;text-align:center"><img src="${LOGO_FO}" style="height:40px"></td><td colspan="5" style="${cel};text-align:center;font-weight:800;font-size:15px">SISTEMA DE GESTÃO DA QUALIDADE</td>
+        <td style="${cel};text-align:center;font-weight:700">FO.LG.007<br><span style="font-weight:400">Revisão 02 · Página 1 de 1</span></td></tr>
+      <tr><td colspan="7" style="${cel};text-align:center;font-weight:800;font-size:14px">FORMULÁRIO DE SOLICITAÇÃO PARA DESTINAÇÃO DE MATERIAIS</td></tr>
+      <tr><td colspan="7" style="${th}">1.0 - DADOS DO SOLICITANTE</td></tr>
+      <tr><td colspan="5" style="${cel}">Nome do Responsável pela Baixa: <b>${esc(f.solicitante)}</b></td><td colspan="2" style="${cel}">Data: <b>${fmtData(f.data_solicitacao)}</b></td></tr>
+      <tr><td colspan="7" style="${cel}">${esc(linhaMotivos(f.motivo))}</td></tr>
+      <tr><td colspan="7" style="${th}">2.0 - DADOS DA TRANSFERÊNCIA</td></tr>
+      <tr><td colspan="5" style="${cel}">Nome do Responsável Pela Baixa: <b>${esc(f.responsavel_baixa)}</b></td><td colspan="2" style="${cel}">Data: <b>${fmtData(f.data_baixa)}</b></td></tr>
+      <tr><td style="${cel}">Armazém de Origem:</td><td colspan="2" style="${cel}"><b>${esc(f.armazem_origem)}</b></td><td colspan="4" style="${cel}">Destino: <b>${esc(f.destino)}</b></td></tr>
+      <tr><td colspan="7" style="${th}">3.0 - DADOS DO PRODUTO · ${esc((GRUPO_FO[f.grupo] || '').toUpperCase())}</td></tr>
+      <tr><td style="${th}">Código</td><td style="${th}">Descrição</td><td style="${th}">Lote</td><td style="${th}">Validade</td><td style="${th}">Quantidade</td><td style="${th}">Custo Unitário</td><td style="${th}">Custo Total</td></tr>
+      ${it.map(x => `<tr><td style="${cel};text-align:center">${esc(x.codigo)}</td><td style="${cel}">${esc(x.descricao)}</td><td style="${cel};text-align:center">${esc(x.lote)}</td>
+        <td style="${cel};text-align:center">${fmtData(x.validade)}</td><td style="${cel};text-align:right">${fmtN(x.quantidade)}</td><td style="${cel};text-align:right">${fmtR4(x.custo_unit)}</td><td style="${cel};text-align:right">${fmtR(x.custo_total)}</td></tr>`).join('')}
+      <tr><td colspan="7" style="${cel};height:46px;vertical-align:top">OBSERVAÇÕES GERAIS: Custo total: <b>${fmtR(f.custo_total)}</b>${f.observacoes ? ' · ' + esc(f.observacoes) : ''}</td></tr>
+      <tr><td colspan="7" style="${th}">4.0 - DADOS DOS AUTORIZADORES</td></tr>
+      <tr><td style="${th}">Departamento</td><td colspan="2" style="${th}">Gestor da Área</td><td colspan="3" style="${th}">Assinatura</td><td style="${th}">Data</td></tr>
+      ${aut.map(a => `<tr><td style="${cel};height:40px">${esc(a.departamento)}</td><td colspan="2" style="${cel}">${esc(a.gestor)}</td><td colspan="3" style="${cel}"></td><td style="${cel}"></td></tr>`).join('')}
+    </table></div>
+    <div class="modal-acoes">
+      ${f.status !== 'baixado' && pode('formulario', 'editar') ? `<button class="btn perigo segEd" style="margin-right:auto" onclick="excluirFormulario(${f.id})">Excluir</button>` : ''}
+      <button class="btn secondary" onclick="fecharModal()">Fechar</button>
+      <button class="btn secondary" onclick="baixarFormulario(${f.id})">📥 Baixar Excel (FO.LG.007)</button>
+      ${f.status !== 'baixado' && pode('descarte', 'editar') ? `<button class="btn perigo desEd" onclick="baixaFormulario(${f.id})">🗑 Dar baixa (descartar itens)</button>` : ''}
+    </div>`, true);
+}
+async function excluirFormulario(id) {
+  const f = S.forms.find(x => x.id === id); fecharModal();
+  if (!await confirmar(`Excluir o formulário <b>${esc(f.numero)}</b>? Os lotes continuam segregados.`, 'Excluir', true)) return;
+  const { error } = await sb.from('inv_formularios').delete().eq('id', id);
+  if (error) return toast(erroMsg(error), 'erro');
+  S.logRef = f.numero; toast(`Formulário ${f.numero} excluído.`, 'ok'); pFormulario();
+}
+/* dar baixa: descarta cada lote do formulário (baixa no estoque) com o número do formulário como documento */
+async function baixaFormulario(id) {
+  const f = S.forms.find(x => x.id === id); fecharModal();
+  const itens = f.itens || [];
+  if (!await confirmar(`Dar baixa no estoque de <b>${itens.length}</b> item(ns) do formulário <b>${esc(f.numero)}</b> (${fmtR(f.custo_total)})?<br><br>Cada lote será descartado com o número do formulário como documento. Não dá para desfazer pela tela.`, 'Dar baixa', true)) return;
+  try { await carregarEstoque(); } catch {}
+  let ok = 0; const falhas = [];
+  for (const x of itens) {
+    const s = (S.seg || []).find(z => z.id === x.segregado_id);
+    if (!s || s.status !== 'segregado') { falhas.push(`${x.codigo} ${x.lote}: não está mais segregado`); continue; }
+    const qtd = Math.min(Number(x.quantidade), Number(s.quantidade));
+    const lote = (S.estq || []).find(z => chaveLote(z.codigo, z.lote) === chaveLote(s.codigo, s.lote));
+    const { error } = await sb.rpc('inv_descartar_segregado', { p_id:s.id, p_qtd:qtd, p_documento:f.numero,
+      p_obs:`Formulário ${f.numero} (${GRUPO_FO[f.grupo] || ''})${f.observacoes ? ' · ' + f.observacoes : ''}`, p_saldo_lote:lote ? arred(Number(lote.saldo) - qtd) : null });
+    if (error) falhas.push(`${x.codigo} ${x.lote}: ${erroMsg(error)}`); else ok++;
+  }
+  const { error } = await sb.from('inv_formularios').update({ status:'baixado', baixado_em:new Date().toISOString(), baixado_por:S.perfil.nome }).eq('id', id);
+  if (error) toast(erroMsg(error), 'erro');
+  S.logRef = f.numero;
+  toast(`Formulário ${f.numero}: ${ok} item(ns) descartado(s) e baixado(s) do estoque${falhas.length ? `, ${falhas.length} com problema` : ''}.`, falhas.length ? 'erro' : 'ok');
+  if (falhas.length) abrirModal(`<h3>Itens que não foram baixados</h3><div class="peq" style="line-height:1.7">${falhas.map(esc).join('<br>')}</div><div class="modal-acoes"><button class="btn" onclick="fecharModal()">OK</button></div>`);
+  pFormulario();
+}
+async function carregarExcelJS() {
+  if (window.ExcelJS) return;
+  await new Promise((ok, falha) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    s.onload = ok; s.onerror = () => falha(new Error('Não consegui carregar o gerador de Excel. Verifique a internet.')); document.head.appendChild(s); });
+}
+/* Excel no layout do FO.LG.007 (Revisão 02) */
+async function baixarFormulario(id) {
+  const f = S.forms.find(x => x.id === id); if (!f) return;
+  try { await carregarExcelJS(); } catch (e) { return toast(erroMsg(e), 'erro'); }
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Formulário', { views:[{ showGridLines:false }],
+    pageSetup:{ paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true,
+      margins:{ left:0.3, right:0.3, top:0.4, bottom:0.4, header:0.2, footer:0.2 } } });
+  [2, 39.6, 38.6, 30.1, 31, 29.3, 24.3, 40.1].forEach((w, i) => ws.getColumn(i + 1).width = w);
+  const fino = { style:'thin', color:{ argb:'FF000000' } }, borda = { top:fino, left:fino, bottom:fino, right:fino };
+  const azul = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFC6D9F1' } };
+  const caixa = (ref, valor, o = {}) => {
+    const [a, b] = ref.split(':'); if (b) ws.mergeCells(ref);
+    const c = ws.getCell(a); c.value = valor;
+    c.font = { name:'Calibri', size:o.sz || 20, bold:!!o.b }; c.alignment = { horizontal:o.h || 'left', vertical:'middle', wrapText:true };
+    if (o.fill) c.fill = azul; if (o.fmt) c.numFmt = o.fmt;
+    const ini = ws.getCell(a), fim = ws.getCell(b || a);
+    for (let r = ini.row; r <= fim.row; r++) for (let col = ini.col; col <= fim.col; col++) { const x = ws.getCell(r, col); x.border = borda; if (o.fill) x.fill = azul; }
+  };
+  const alt = (r, h) => ws.getRow(r).height = h;
+  // cabeçalho
+  caixa('B1:B3', ''); caixa('C1:G3', 'SISTEMA DE GESTÃO DA QUALIDADE', { b:true, h:'center' });
+  caixa('H1', 'FO.LG.007', { b:true, h:'center' }); caixa('H2', 'Revisão 02', { h:'center' }); caixa('H3', 'Página 1 de 1', { h:'center' });
+  [1, 2, 3].forEach(r => alt(r, 40));
+  const img = wb.addImage({ base64:LOGO_FO, extension:'png' });
+  ws.addImage(img, { tl:{ col:1.25, row:0.35 }, ext:{ width:218, height:120 } });
+  caixa('B4:H4', 'FORMULÁRIO  DE SOLICITAÇÃO PARA DESTINAÇÃO DE MATERIAIS', { b:true, h:'center' }); alt(4, 53);
+  alt(5, 12);
+  caixa('B6:H6', '1.0 - DADOS DO SOLICITANTE', { b:true, h:'center', fill:true }); alt(6, 25);
+  caixa('B7:F7', `Nome do Responsável pela Baixa: ${f.solicitante || ''}`); caixa('G7:H7', `Data: ${fmtData(f.data_solicitacao)}`); alt(7, 40);
+  caixa('B8:H8', linhaMotivos(f.motivo)); alt(8, 40); alt(9, 12);
+  caixa('B10:H10', '2.0 - DADOS DA TRANSFERÊNCIA', { b:true, h:'center', fill:true }); alt(10, 30);
+  caixa('B11:F11', `Nome do Responsável Pela Baixa: ${f.responsavel_baixa || ''}`); caixa('G11:H11', `Data: ${fmtData(f.data_baixa)}`); alt(11, 30);
+  for (let r = 12; r <= 15; r++) { caixa(`B${r}`, 'Armazém de Origem:'); caixa(`C${r}:D${r}`, r === 12 ? (f.armazem_origem || '') : '', { h:'center' });
+    caixa(`E${r}:H${r}`, r === 12 ? ` Destino: ${f.destino || ''}` : ' Destino:'); alt(r, 30); }
+  caixa('B16:H16', `3.0 - DADOS DO PRODUTO · ${(GRUPO_FO[f.grupo] || '').toUpperCase()}`, { b:true, h:'center', fill:true }); alt(16, 30);
+  ['Código','Descrição','Lote','Validade','Quantidade','Custo Unitário','Custo Total'].forEach((t, i) => caixa(ws.getCell(17, i + 2).address, t, { h:'center', fill:true })); alt(17, 30);
+  const itens = f.itens || [], n = Math.max(itens.length, 14);
+  for (let k = 0; k < n; k++) {
+    const r = 18 + k, x = itens[k];
+    caixa(`B${r}`, x ? x.codigo : '', { sz:14, h:'center' }); caixa(`C${r}`, x ? x.descricao || '' : '', { sz:14 });
+    caixa(`D${r}`, x ? x.lote || '' : '', { sz:14, h:'center' });
+    caixa(`E${r}`, x && x.validade ? (([a, m, d]) => new Date(Date.UTC(a, m - 1, d)))(String(x.validade).slice(0, 10).split('-').map(Number)) : '', { sz:14, h:'center', fmt:'dd/mm/yyyy' });
+    caixa(`F${r}`, x ? Number(x.quantidade) : '', { sz:14, h:'center', fmt:'#,##0' });
+    caixa(`G${r}`, x ? Number(x.custo_unit || 0) : '', { sz:14, h:'center', fmt:'"R$" #,##0.0000' });
+    caixa(`H${r}`, x ? { formula:`G${r}*F${r}`, result:Number(x.custo_total || 0) } : '', { sz:14, h:'center', fmt:'"R$" #,##0.00' });
+    alt(r, x ? 40 : 30);
+  }
+  let r = 18 + n;
+  caixa(`B${r}:H${r + 2}`, `OBSERVAÇÕES GERAIS: Custo total: ${fmtR(f.custo_total)}${f.observacoes ? ' · ' + f.observacoes : ''}`, { sz:16 });
+  ws.getCell(`B${r}`).alignment = { horizontal:'left', vertical:'top', wrapText:true };
+  [0, 1, 2].forEach(i => alt(r + i, 30)); r += 3;
+  caixa(`B${r}:H${r}`, '4.0 - DADOS DOS AUTORIZADORES', { h:'center', fill:true }); alt(r, 30); r++;
+  caixa(`B${r}`, 'Departamento', { h:'center', fill:true }); caixa(`C${r}:D${r}`, 'Gestor da Área', { h:'center', fill:true });
+  caixa(`E${r}:G${r}`, 'Assinatura ', { h:'center', fill:true }); caixa(`H${r}`, 'Data', { h:'center', fill:true }); alt(r, 45); r++;
+  for (const a of (f.autorizadores || [])) { caixa(`B${r}`, a.departamento); caixa(`C${r}:D${r}`, a.gestor || ''); caixa(`E${r}:G${r}`, ''); caixa(`H${r}`, ''); alt(r, 110); r++; }
+  caixa(`B${r}`, 'DATA', { fill:true }); caixa(`C${r}:H${r}`, 'ITENS REVISADOS', { fill:true }); alt(r, 38); r++;
+  caixa(`B${r}`, '16/10/2025'); caixa(`C${r}:H${r}`, "Inclusão o item de 'Avaria' no motivo da solicitação."); alt(r, 59);
+  ws.pageSetup.printArea = `B1:H${r}`;
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = `${f.numero || 'FO.LG.007'} - ${GRUPO_FO[f.grupo] || ''}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 
 /* =====================================================================
@@ -2289,9 +2801,9 @@ function imprimirEtiquetas(labels, k) {
 /* =====================================================================
    LOG DE ATIVIDADES (quem fez o quê e quando) — só o administrador vê
    ===================================================================== */
-const LOG_CAT = { home:'Início', base:'Base de dados', estoque:'Estoque', segregado:'Segregado', descarte:'Descarte', inicio:'Inventário', inventarios:'Inventário', contagem:'Contagem', relatorio:'Inventário', exportar:'Inventário',
+const LOG_CAT = { home:'Início', base:'Base de dados', estoque:'Estoque', segregado:'Segregado', descarte:'Descarte', formulario:'Formulário', perfuro:'Base Perfuro', custo:'Base de Custo', inicio:'Inventário', inventarios:'Inventário', contagem:'Contagem', relatorio:'Inventário', exportar:'Inventário',
   pedidos:'Pedidos', andamento:'Andamento', historico:'Histórico', usuarios:'Usuários', log:'Log' };
-const LOG_COR = { 'Acesso':'t-pend', 'Pedidos':'t-pos', 'Andamento':'t-tr', 'Estoque':'t-ok', 'Inventário':'t-rec', 'Contagem':'t-ok', 'Usuários':'t-neg', 'Base de dados':'t-pos', 'Início':'t-pend', 'Segregado':'t-dat', 'Descarte':'t-neg' };
+const LOG_COR = { 'Acesso':'t-pend', 'Pedidos':'t-pos', 'Andamento':'t-tr', 'Estoque':'t-ok', 'Inventário':'t-rec', 'Contagem':'t-ok', 'Usuários':'t-neg', 'Base de dados':'t-pos', 'Início':'t-pend', 'Segregado':'t-dat', 'Descarte':'t-neg', 'Formulário':'t-pos', 'Base Perfuro':'t-pend', 'Base de Custo':'t-pend' };
 function logar(acao, detalhe = '', ref = '') {   // grava e segue em frente: se o log falhar, nada trava no sistema
   if (!S.perfil) return Promise.resolve();
   try {
